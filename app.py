@@ -1405,26 +1405,31 @@ if dc1 == '학생방':
             if sub_t.empty:
                 res[t_name] = {'cnt': 0, 'pct': 0.0, 'multi_sets': 0}
                 continue
-            ok_cnt = 0
-            multi_2plus = 0
-            for ok, g_ok in sub_t.groupby('order_key'):
-                p_col = g_ok['pname_raw'].astype(str)
-                sq_col = pd.to_numeric(g_ok['sale_qty'], errors='coerce').fillna(0.0)
 
-                m_holder = p_col.str.contains('거치대', na=False)
-                m_acc = p_col.str.contains(r'책상장\s*ACC', regex=True, na=False)
-                m_light = p_col.str.contains('책상조명', na=False)
+            if t_name == '조이책상+집중팩할인':
+                ok_cnt = 0
+                multi_2plus = 0
+                for ok, g_ok in sub_t.groupby('order_key'):
+                    p_col = g_ok['pname_raw'].astype(str)
+                    sq_col = pd.to_numeric(g_ok['sale_qty'], errors='coerce').fillna(0.0)
 
-                q_holder = float(sq_col[m_holder].sum()) if m_holder.any() else 0.0
-                q_acc = float(sq_col[m_acc].sum()) if m_acc.any() else 0.0
-                q_light = float(sq_col[m_light].sum()) if m_light.any() else 0.0
+                    m_holder = p_col.str.contains('거치대', na=False)
+                    m_acc = p_col.str.contains(r'책상장\s*ACC', regex=True, na=False)
+                    m_light = p_col.str.contains('책상조명', na=False)
 
-                # 거치대, 책상장 ACC, 책상조명 3종 옵션이 모두 1개 이상 있어야 쿠폰 1건 인정
-                if q_holder >= 1 and q_acc >= 1 and q_light >= 1:
-                    ok_cnt += 1
-                    # 3종 모두 2개 이상이면 2세트 이상 구매로 인정 (1/2/1 등은 쿠폰 1건 인정, 2세트는 제외)
-                    if min(q_holder, q_acc, q_light) >= 2:
-                        multi_2plus += 1
+                    q_holder = float(sq_col[m_holder].sum()) if m_holder.any() else 0.0
+                    q_acc = float(sq_col[m_acc].sum()) if m_acc.any() else 0.0
+                    q_light = float(sq_col[m_light].sum()) if m_light.any() else 0.0
+
+                    # 거치대, 책상장 ACC, 책상조명 3종 옵션이 모두 1개 이상 있어야 쿠폰 1건 인정
+                    if q_holder >= 1 and q_acc >= 1 and q_light >= 1:
+                        ok_cnt += 1
+                        # 3종 모두 2개 이상이면 2세트 이상 구매로 인정
+                        if min(q_holder, q_acc, q_light) >= 2:
+                            multi_2plus += 1
+            else:
+                ok_cnt = int(sub_t['order_key'].nunique())
+                multi_2plus = 0
 
             pct_val = (ok_cnt / joy_base_cnt * 100.0) if joy_base_cnt > 0 else 0.0
             res[t_name] = {'cnt': ok_cnt, 'pct': pct_val, 'multi_sets': multi_2plus}
