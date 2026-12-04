@@ -98,6 +98,7 @@ css_styles = [
     ".wow-same { color: #475569; font-weight: 800; }",
     "div.stButton > button { background: #ffffff !important; color: #0f172a !important; font-size: 13px !important; font-weight: 900 !important; border-radius: 7px !important; padding: 6px 10px !important; border: 1px solid #cbd5e1 !important; height: auto !important; min-height: 38px; border-bottom: 2px solid #94a3b8 !important; transition: all 0.1s ease !important; white-space: nowrap !important; }",
     "div.stButton > button[kind='primary'] { background: #fef2f2 !important; color: #b91c1c !important; border: 1px solid #fca5a5 !important; border-bottom: 2px solid #dc2626 !important; }",
+    "div[data-testid='stHorizontalBlock'] > div:nth-child(4) div.stButton > button { color: #dc2626 !important; border-color: #fca5a5 !important; }",
     "</style>"
 ]
 st.markdown("".join(css_styles), unsafe_allow_html=True)
@@ -931,6 +932,16 @@ def _set_biz_scope(scope_val):
     st.session_state['p_emp_sel'] = '전체 영업사원명'
 
 
+def _reset_search_conditions():
+    st.session_state['p_biz_scope'] = '영업3부 전체'
+    st.session_state['p_dealer_region'] = '전체 권역'
+    st.session_state['p_store_sel'] = '전체 매장명'
+    st.session_state['p_emp_sel'] = '전체 영업사원명'
+    st.session_state['p_drill_c1'] = '🏠 전체 8대 품목'
+    st.session_state['p_drill_c2'] = '전체'
+    st.session_state['p_drill_c3'] = '전체'
+
+
 def _on_dealer_region_change():
     st.session_state['p_store_sel'] = '전체 매장명'
     st.session_state['p_emp_sel'] = '전체 영업사원명'
@@ -941,7 +952,7 @@ def _on_store_change():
 
 
 st.markdown("<div class='filter-card'>", unsafe_allow_html=True)
-b_cols = st.columns([2.4, 2.0, 2.0, 5.6])
+b_cols = st.columns([2.0, 2.0, 2.0, 2.0, 4.0])
 with b_cols[0]:
     st.button(
         "✓ 영업3부 전체" if st.session_state['p_biz_scope'] == '영업3부 전체' else "영업3부 전체",
@@ -967,6 +978,14 @@ with b_cols[2]:
         type="primary" if st.session_state['p_biz_scope'] == '대리점' else "secondary",
         on_click=_set_biz_scope,
         args=('대리점',),
+        use_container_width=True
+    )
+with b_cols[3]:
+    st.button(
+        "검색 조건 초기화",
+        key="btn_reset_search",
+        type="secondary",
+        on_click=_reset_search_conditions,
         use_container_width=True
     )
 
@@ -2060,94 +2079,95 @@ def _render_top5_emp_card(title_lbl, items_list, accent_col):
 
 
 if dc1 == '학생방':
-    jr_all_emp = f_curr[f_curr['room_raw'].astype(str).str.strip() == '자녀방'].copy() if not f_curr.empty else _empty_prod_df()
-    jr_all_emp = jr_all_emp[
-        jr_all_emp['emp_name'].notna()
-        & (jr_all_emp['emp_name'] != '')
-        & (jr_all_emp['emp_name'] != '미상')
-        & (~jr_all_emp['emp_name'].isin(EXCLUDED_HCS))
-    ].copy()
+    if cur_emp == '전체 영업사원명':
+        jr_all_emp = f_curr[f_curr['room_raw'].astype(str).str.strip() == '자녀방'].copy() if not f_curr.empty else _empty_prod_df()
+        jr_all_emp = jr_all_emp[
+            jr_all_emp['emp_name'].notna()
+            & (jr_all_emp['emp_name'] != '')
+            & (jr_all_emp['emp_name'] != '미상')
+            & (~jr_all_emp['emp_name'].isin(EXCLUDED_HCS))
+        ].copy()
 
-    def _fmt_emp_with_store(df_sub_emp):
-        if df_sub_emp is None or df_sub_emp.empty:
-            return pd.Series([], dtype=str)
-        st_map = (
-            df_sub_emp.groupby('emp_name')['store_name']
-            .agg(lambda s: " / ".join(sorted({str(x).strip() for x in s if str(x).strip() and str(x).strip() != '미분류'})))
-        )
-        return df_sub_emp['emp_name'].map(
-            lambda nm: f"{nm} <span style='font-size:11.5px;color:#475569;'>({st_map.get(nm, '')})</span>" if st_map.get(nm, '') else nm
-        )
-
-    def _top5_by_metric(df_r, sort_by='val'):
-        if df_r is None or df_r.empty:
-            return []
-        tmp_r = df_r.copy()
-        tmp_r['emp_disp'] = _fmt_emp_with_store(tmp_r)
-        g_emp = (
-            tmp_r.groupby('emp_disp', as_index=False)
-            .agg(val=('val_k', 'sum'), qty=('raw_sq', 'sum'))
-        )
-        if sort_by == 'qty':
-            g_emp = g_emp.sort_values(['qty', 'val'], ascending=[False, False]).head(5)
-            return [(r['emp_disp'], f"{r['qty']:,.0f}세트 ({r['val']:,.0f})") for _, r in g_emp.iterrows()]
-        g_emp = g_emp.sort_values(['val', 'qty'], ascending=[False, False]).head(5)
-        return [(r['emp_disp'], f"{r['val']:,.0f} ({r['qty']:,.0f}세트)") for _, r in g_emp.iterrows()]
-
-    top5_jr_all = _top5_by_metric(jr_all_emp, sort_by='val')
-
-    jr_desk_base = jr_all_emp[
-        jr_all_emp['igrp_raw'].astype(str).str.contains('책상', na=False)
-        & (~jr_all_emp['igrp_raw'].astype(str).str.contains('의자', na=False))
-        & (~jr_all_emp['pname_raw'].astype(str).str.contains('보조책상', na=False))
-    ]
-    top5_joy_s2 = _top5_by_metric(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이 S2'], sort_by='qty')
-    top5_joy_a = _top5_by_metric(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이A'], sort_by='qty')
-
-    cp_jip_df = f_curr[f_curr['coupon_tag'] == '조이책상+집중팩할인'].copy() if not f_curr.empty else _empty_prod_df()
-    cp_jip_df = cp_jip_df[
-        cp_jip_df['emp_name'].notna()
-        & (cp_jip_df['emp_name'] != '')
-        & (cp_jip_df['emp_name'] != '미상')
-        & (~cp_jip_df['emp_name'].isin(EXCLUDED_HCS))
-    ].copy()
-    top5_jip_emp = []
-    if not cp_jip_df.empty:
-        valid_jip_okeys = set()
-        for ok, g_ok in cp_jip_df.groupby('order_key'):
-            p_col = g_ok['pname_raw'].astype(str)
-            sq_col = pd.to_numeric(g_ok['sale_qty'], errors='coerce').fillna(0.0)
-            qh = float(sq_col[p_col.str.contains('거치대', na=False)].sum()) if p_col.str.contains('거치대', na=False).any() else 0.0
-            qa = float(sq_col[p_col.str.contains(r'책상장\s*ACC', regex=True, na=False)].sum()) if p_col.str.contains(r'책상장\s*ACC', regex=True, na=False).any() else 0.0
-            ql = float(sq_col[p_col.str.contains('책상조명', na=False)].sum()) if p_col.str.contains('책상조명', na=False).any() else 0.0
-            if qh >= 1 and qa >= 1 and ql >= 1:
-                valid_jip_okeys.add(ok)
-        v_df = cp_jip_df[cp_jip_df['order_key'].isin(valid_jip_okeys)].copy()
-        if not v_df.empty:
-            v_df['emp_disp'] = _fmt_emp_with_store(v_df)
-            c_emp = (
-                v_df.groupby('emp_disp', as_index=False)['order_key']
-                .nunique()
-                .rename(columns={'order_key': 'cnt'})
-                .sort_values('cnt', ascending=False)
-                .head(5)
+        def _fmt_emp_with_store(df_sub_emp):
+            if df_sub_emp is None or df_sub_emp.empty:
+                return pd.Series([], dtype=str)
+            st_map = (
+                df_sub_emp.groupby('emp_name')['store_name']
+                .agg(lambda s: " / ".join(sorted({str(x).strip() for x in s if str(x).strip() and str(x).strip() != '미분류'})))
             )
-            top5_jip_emp = [(r['emp_disp'], f"{int(r['cnt'])}건") for _, r in c_emp.iterrows()]
+            return df_sub_emp['emp_name'].map(
+                lambda nm: f"{nm} <span style='font-size:11.5px;color:#475569;'>({st_map.get(nm, '')})</span>" if st_map.get(nm, '') else nm
+            )
 
-    st.markdown(
-        "<div style='font-size:15.5px;font-weight:900;color:#0f172a;margin:10px 0 6px 2px;'>"
-        "🏆 학생방 영업사원 1~5등 현황 (직매·대리점 통합)</div>",
-        unsafe_allow_html=True
-    )
-    rk_c1, rk_c2, rk_c3, rk_c4 = st.columns(4)
-    with rk_c1:
-        _render_top5_emp_card("자녀방 전체 계약액 1~5등", top5_jr_all, "#0f172a")
-    with rk_c2:
-        _render_top5_emp_card("조이S2 세트수 1~5등", top5_joy_s2, "#1d4ed8")
-    with rk_c3:
-        _render_top5_emp_card("조이A 세트수 1~5등", top5_joy_a, "#15803d")
-    with rk_c4:
-        _render_top5_emp_card("조이책상+집중팩 쿠폰 사용 1~5등", top5_jip_emp, "#b45309")
+        def _top5_by_metric(df_r, sort_by='val'):
+            if df_r is None or df_r.empty:
+                return []
+            tmp_r = df_r.copy()
+            tmp_r['emp_disp'] = _fmt_emp_with_store(tmp_r)
+            g_emp = (
+                tmp_r.groupby('emp_disp', as_index=False)
+                .agg(val=('val_k', 'sum'), qty=('raw_sq', 'sum'))
+            )
+            if sort_by == 'qty':
+                g_emp = g_emp.sort_values(['qty', 'val'], ascending=[False, False]).head(5)
+                return [(r['emp_disp'], f"{r['qty']:,.0f}세트 ({r['val']:,.0f})") for _, r in g_emp.iterrows()]
+            g_emp = g_emp.sort_values(['val', 'qty'], ascending=[False, False]).head(5)
+            return [(r['emp_disp'], f"{r['val']:,.0f} ({r['qty']:,.0f}세트)") for _, r in g_emp.iterrows()]
+
+        top5_jr_all = _top5_by_metric(jr_all_emp, sort_by='val')
+
+        jr_desk_base = jr_all_emp[
+            jr_all_emp['igrp_raw'].astype(str).str.contains('책상', na=False)
+            & (~jr_all_emp['igrp_raw'].astype(str).str.contains('의자', na=False))
+            & (~jr_all_emp['pname_raw'].astype(str).str.contains('보조책상', na=False))
+        ]
+        top5_joy_s2 = _top5_by_metric(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이 S2'], sort_by='qty')
+        top5_joy_a = _top5_by_metric(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이A'], sort_by='qty')
+
+        cp_jip_df = f_curr[f_curr['coupon_tag'] == '조이책상+집중팩할인'].copy() if not f_curr.empty else _empty_prod_df()
+        cp_jip_df = cp_jip_df[
+            cp_jip_df['emp_name'].notna()
+            & (cp_jip_df['emp_name'] != '')
+            & (cp_jip_df['emp_name'] != '미상')
+            & (~cp_jip_df['emp_name'].isin(EXCLUDED_HCS))
+        ].copy()
+        top5_jip_emp = []
+        if not cp_jip_df.empty:
+            valid_jip_okeys = set()
+            for ok, g_ok in cp_jip_df.groupby('order_key'):
+                p_col = g_ok['pname_raw'].astype(str)
+                sq_col = pd.to_numeric(g_ok['sale_qty'], errors='coerce').fillna(0.0)
+                qh = float(sq_col[p_col.str.contains('거치대', na=False)].sum()) if p_col.str.contains('거치대', na=False).any() else 0.0
+                qa = float(sq_col[p_col.str.contains(r'책상장\s*ACC', regex=True, na=False)].sum()) if p_col.str.contains(r'책상장\s*ACC', regex=True, na=False).any() else 0.0
+                ql = float(sq_col[p_col.str.contains('책상조명', na=False)].sum()) if p_col.str.contains('책상조명', na=False).any() else 0.0
+                if qh >= 1 and qa >= 1 and ql >= 1:
+                    valid_jip_okeys.add(ok)
+            v_df = cp_jip_df[cp_jip_df['order_key'].isin(valid_jip_okeys)].copy()
+            if not v_df.empty:
+                v_df['emp_disp'] = _fmt_emp_with_store(v_df)
+                c_emp = (
+                    v_df.groupby('emp_disp', as_index=False)['order_key']
+                    .nunique()
+                    .rename(columns={'order_key': 'cnt'})
+                    .sort_values('cnt', ascending=False)
+                    .head(5)
+                )
+                top5_jip_emp = [(r['emp_disp'], f"{int(r['cnt'])}건") for _, r in c_emp.iterrows()]
+
+        st.markdown(
+            "<div style='font-size:15.5px;font-weight:900;color:#0f172a;margin:10px 0 6px 2px;'>"
+            "🏆 학생방 영업사원 1~5등 현황 (직매·대리점 통합)</div>",
+            unsafe_allow_html=True
+        )
+        rk_c1, rk_c2, rk_c3, rk_c4 = st.columns(4)
+        with rk_c1:
+            _render_top5_emp_card("자녀방 전체 계약액 1~5등", top5_jr_all, "#0f172a")
+        with rk_c2:
+            _render_top5_emp_card("조이S2 세트수 1~5등", top5_joy_s2, "#1d4ed8")
+        with rk_c3:
+            _render_top5_emp_card("조이A 세트수 1~5등", top5_joy_a, "#15803d")
+        with rk_c4:
+            _render_top5_emp_card("조이책상+집중팩 쿠폰 사용 1~5등", top5_jip_emp, "#b45309")
 
     def _calc_coupon_summary(df_sub):
         if df_sub is None or df_sub.empty:
@@ -2210,7 +2230,6 @@ if dc1 == '학생방':
 
     jb_c, s2_c, sa_c, cp_c = _calc_coupon_summary(f_curr)
     jb_p, s2_p, sa_p, cp_p = _calc_coupon_summary(f_prev)
-    jb_all, s2_all, sa_all, cp_all = _calc_coupon_summary(df_pc)
 
     st.markdown(
         f"<div class='section-card' style='background:#fffbeb;border:1.5px solid #f59e0b;border-left:6px solid #d97706;margin-top:10px;margin-bottom:6px;'>"
@@ -2284,8 +2303,6 @@ if dc1 == '학생방':
     if is_wk_view:
         w_cn = p_sc.split("(")[0].replace("▪️", "").strip()
         w_pn = p_sp.split("(")[0].replace("▪️", "").strip()
-        jip_all_i = cp_all.get('조이책상+집중팩할인', {'cnt': 0, 'pct': 0.0, 'multi_sets': 0})
-        jip_all_tot = int(jip_all_i['cnt']) + int(jip_all_i['multi_sets'])
 
         def _wk_diff_badge(cur_val, prev_val, unit="개"):
             d_v = cur_val - prev_val
@@ -2321,8 +2338,7 @@ if dc1 == '학생방':
                 f"<div style='font-size:14px;font-weight:900;color:#1e3a8a;margin-bottom:6px;'>🎟️ 조이 쿠폰 주간 비교</div>"
                 f"<div style='font-size:13.5px;color:#0f172a;line-height:1.7;font-weight:800;'>"
                 f"• <b>조이책상할인</b>: {w_cn} <b>{c2_i['cnt']}개</b> vs {w_pn} <b>{c2_p_cnt}개</b> {_wk_diff_badge(c2_i['cnt'], c2_p_cnt, '개')}<br>"
-                f"• <b>조이책상+집중팩할인</b>: {w_cn} <b>{jip_i['cnt']}개</b> vs {w_pn} <b>{jip_p_cnt}개</b> {_wk_diff_badge(jip_i['cnt'], jip_p_cnt, '개')}<br>"
-                f"• <b>전체 누적 집중팩</b>: <b>{jip_all_i['cnt']}개</b> (2set {jip_all_i['multi_sets']}개 현장 · 총 {jip_all_tot}건)"
+                f"• <b>조이책상+집중팩할인</b>: {w_cn} <b>{jip_i['cnt']}개</b> vs {w_pn} <b>{jip_p_cnt}개</b> {_wk_diff_badge(jip_i['cnt'], jip_p_cnt, '개')}"
                 f"</div></div>",
                 unsafe_allow_html=True
             )
