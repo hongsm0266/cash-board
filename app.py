@@ -108,9 +108,22 @@ def clean_str(val):
 
 def clean_code(val):
     s = str(val or '').strip()
+    if not s or s.lower() in ['nan', 'none']:
+        return ''
     if s.endswith('.0'):
         s = s[:-2]
-    return re.sub(r'\s+', '', s).upper()
+    s = re.sub(r'\s+', '', s).upper().lstrip('0')
+    return s
+
+
+def clean_emp_name(val):
+    s = str(val or '').strip()
+    if not s or s.lower() in ['nan', 'none']:
+        return ''
+    s = s.split('(')[0]
+    s = re.sub(r'\s+', '', s)
+    s = re.sub(r'\d+', '', s)
+    return s
 
 
 def get_prev_month_date(dt_obj, months_back):
@@ -150,24 +163,30 @@ def _normalize_store_name(raw_store, biz_type):
 def _parse_basic_info_master(raw_rows):
     """
     기본정보 탭 L2:W155 기준 파싱
-    직매장 라인: L(11)=직매장, O(14)=직매변경명, P(15)=직매영업사원코드(SAP), Q(16)=직매영업사원명(SAP)
-    대리점 라인: R(17)=대리점, U(20)=代변경명, V(21)=代대리점영업사원코드(SAP), W(22)=代대리점영업사원명(SAP)
+    직매장: L(11)=구분, M(12)=직매사업장명, N(13)=직매판매처명, O(14)=직매변경명, P(15)=직매영업사원코드(SAP), Q(16)=직매영업사원명(SAP)
+    대리점: R(17)=구분, S(18)=代사업장명, T(19)=代판매처명, U(20)=代변경명, V(21)=代대리점영업사원코드(SAP), W(22)=代대리점영업사원명(SAP)
     """
     code_to_entries = {}
     name_store_to_entries = {}
-    store_to_names = {}
+    sell_to_store = {}
 
     if not raw_rows or len(raw_rows) < 2:
-        return code_to_entries, name_store_to_entries, store_to_names
+        return code_to_entries, name_store_to_entries, sell_to_store
 
-    def _register_entry(biz_type, raw_store, emp_code, emp_name):
-        emp_n = re.sub(r'\d+', '', clean_str(emp_name.split('(')[0])) if emp_name else ""
+    def _register_entry(biz_type, biz_col_v, sell_col_v, chg_store_v, emp_code, emp_name):
+        store_n = _normalize_store_name(chg_store_v or sell_col_v or biz_col_v, biz_type)
+        emp_n = clean_emp_name(emp_name)
+        code_c = clean_code(emp_code)
+
+        if sell_col_v:
+            sell_to_store[clean_str(sell_col_v)] = (biz_type, store_n)
+        if biz_col_v:
+            sell_to_store.setdefault(clean_str(biz_col_v), (biz_type, store_n))
+
         if not emp_n or emp_n in EXCLUDED_HCS or emp_n in ["영업사원명", "직매영업사원명(SAP)", "代대리점영업사원명(SAP)"]:
             return
-        store_n = _normalize_store_name(raw_store, biz_type)
-        code_c = clean_code(emp_code)
-        # 세종은 이동이 아닌 사업자변경 이슈이므로 매장명='세종', 사원명 동일인물 합산 키 사용
-        is_sejong = (store_n == "세종") or _is_sejong_store(raw_store)
+
+        is_sejong = (store_n == "세종") or _is_sejong_store(chg_store_v) or _is_sejong_store(sell_col_v)
         final_store = "세종" if is_sejong else store_n
         person_key = emp_n if is_sejong else f"{final_store}__{emp_n}"
 
@@ -183,26 +202,27 @@ def _parse_basic_info_master(raw_rows):
             code_to_entries.setdefault(code_c, []).append(entry)
         name_store_to_entries.setdefault((emp_n, final_store), []).append(entry)
         name_store_to_entries.setdefault((emp_n, ""), []).append(entry)
-        store_to_names.setdefault((biz_type, final_store), set()).add(emp_n)
 
     for r in raw_rows[1:155]:
-        # 직매장: L=11, O=14, P=15, Q=16
-        l_val = str(r[11]).strip() if len(r) > 11 else ""
-        o_val = str(r[14]).strip() if len(r) > 14 else ""
-        p_val = str(r[15]).strip() if len(r) > 15 else ""
-        q_val = str(r[16]).strip() if len(r) > 16 else ""
-        if any([l_val, o_val, p_val, q_val]):
-            _register_entry("직매장", o_val or l_val, p_val, q_val)
+        l_val = str(r[11]).strip() if len(r) > 11 and r[11] is not None else ""
+        m_val = str(r[12]).strip() if len(r) > 12 and r[12] is not None else ""
+        n_val = str(r[13]).strip() if len(r) > 13 and r[13] is not None else ""
+        o_val = str(r[14]).strip() if len(r) > 14 and r[14] is not None else ""
+        p_val = str(r[15]).strip() if len(r) > 15 and r[15] is not None else ""
+        q_val = str(r[16]).strip() if len(r) > 16 and r[16] is not None else ""
+        if l_val == "직매장" or any([m_val, n_val, o_val, p_val, q_val]):
+            _register_entry("직매장", m_val, n_val, o_val, p_val, q_val)
 
-        # 대리점: R=17, U=20, V=21, W=22
-        r_val = str(r[17]).strip() if len(r) > 17 else ""
-        u_val = str(r[20]).strip() if len(r) > 20 else ""
-        v_val = str(r[21]).strip() if len(r) > 21 else ""
-        w_val = str(r[22]).strip() if len(r) > 22 else ""
-        if any([r_val, u_val, v_val, w_val]):
-            _register_entry("대리점", u_val or r_val, v_val, w_val)
+        r_val = str(r[17]).strip() if len(r) > 17 and r[17] is not None else ""
+        s_val = str(r[18]).strip() if len(r) > 18 and r[18] is not None else ""
+        t_val = str(r[19]).strip() if len(r) > 19 and r[19] is not None else ""
+        u_val = str(r[20]).strip() if len(r) > 20 and r[20] is not None else ""
+        v_val = str(r[21]).strip() if len(r) > 21 and r[21] is not None else ""
+        w_val = str(r[22]).strip() if len(r) > 22 and r[22] is not None else ""
+        if r_val == "대리점" or any([s_val, t_val, u_val, v_val, w_val]):
+            _register_entry("대리점", s_val, t_val, u_val, v_val, w_val)
 
-    return code_to_entries, name_store_to_entries, store_to_names
+    return code_to_entries, name_store_to_entries, sell_to_store
 
 
 def _col_str_safe(df, cname, fb_idx):
@@ -271,25 +291,45 @@ def _find_ae_biz_col_index(uniq_headers):
         h_clean = re.sub(r'\s+', '', str(h))
         if '모델개발조직' in h_clean or '개발조직' in h_clean:
             return i
-    if len(uniq_headers) > 32:
-        return 32
+    if len(uniq_headers) > 33:
+        return 33
     return len(uniq_headers) - 1 if len(uniq_headers) > 0 else -1
 
 
-def _find_emp_code_col(df):
+def _find_direct_code_col(df):
     for c in df.columns:
         c_clean = re.sub(r'\s+', '', str(c))
-        if '영업사원코드' in c_clean or ('사원코드' in c_clean and 'SAP' in c_clean.upper()):
+        if c_clean == '영업사원코드(SAP)' or '직매영업사원코드' in c_clean:
             return c
+    return None
+
+
+def _find_dealer_code_col(df):
     for c in df.columns:
         c_clean = re.sub(r'\s+', '', str(c))
-        if '사원코드' in c_clean:
+        if '대리점영업사원코드' in c_clean:
+            return c
+    return None
+
+
+def _find_direct_name_col(df):
+    for c in df.columns:
+        c_clean = re.sub(r'\s+', '', str(c))
+        if c_clean == '영업사원명(SAP)' or '직매영업사원명' in c_clean:
+            return c
+    return None
+
+
+def _find_dealer_name_col(df):
+    for c in df.columns:
+        c_clean = re.sub(r'\s+', '', str(c))
+        if '대리점영업사원명' in c_clean:
             return c
     return None
 
 
 def _parse_sap_contract_rows(raw_rows, basic_master):
-    code_to_entries, name_store_to_entries, _ = basic_master
+    code_to_entries, name_store_to_entries, sell_to_store = basic_master
     if not raw_rows:
         return _empty_prod_df()
 
@@ -347,11 +387,15 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     if df.empty:
         return _empty_prod_df()
 
-    store_col = '판매처명' if '판매처명' in df.columns else uniq_headers[min(9, max_len - 1)]
-    hc_col = '대리점영업사원명(SAP)' if '대리점영업사원명(SAP)' in df.columns else uniq_headers[min(10, max_len - 1)]
-    code_col = _find_emp_code_col(df)
+    biz_unit_col = '사업장명' if '사업장명' in df.columns else (uniq_headers[min(7, max_len - 1)] if max_len > 7 else None)
+    store_col = '판매처명' if '판매처명' in df.columns else uniq_headers[min(8, max_len - 1)]
 
-    # 추가된 2열 반영하여 수량/금액 폴백 인덱스 +2 적용
+    d_code_col = _find_direct_code_col(df)
+    a_code_col = _find_dealer_code_col(df)
+    d_name_col = _find_direct_name_col(df)
+    a_name_col = _find_dealer_name_col(df)
+
+    # 추가된 2열 반영하여 수량/금액 폴백 인덱스 +2 적용 (세트 수량 29, 판매 수량 30, 소비자가/OMS 32)
     qty_col = '세트 수량' if '세트 수량' in df.columns else uniq_headers[min(29, max_len - 1)]
     sale_qty_col = next((c for c in df.columns if '판매 수량' in c or '판매수량' in c), None)
     amt_col = next((c for c in df.columns if '소비자가' in c or 'OMS' in c), None)
@@ -359,60 +403,65 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
         q_pos = uniq_headers.index(qty_col) if qty_col in uniq_headers else 29
         amt_col = uniq_headers[min(q_pos + 3, max_len - 1)]
 
-    raw_store_s = df[store_col].astype(str).str.strip()
-    raw_hc_s = (
-        df[hc_col].astype(str)
-        .apply(lambda x: x.split('(')[0])
-        .str.replace(r'\s+', '', regex=True)
-        .str.replace(r'\d+', '', regex=True)
-    )
-    raw_code_s = df[code_col].apply(clean_code) if code_col is not None else pd.Series('', index=df.index)
+    raw_biz_unit_s = df[biz_unit_col].astype(str).str.strip().replace(['nan', 'None'], '') if biz_unit_col else pd.Series('', index=df.index)
+    raw_store_s = df[store_col].astype(str).str.strip().replace(['nan', 'None'], '')
 
-    biz_types, store_names, emp_names, person_keys = [], [], [], []
-    for r_st, r_nm, r_cd in zip(raw_store_s, raw_hc_s, raw_code_s):
-        norm_st = _normalize_store_name(r_st, "대리점")
+    d_code_s = df[d_code_col].apply(clean_code) if d_code_col else pd.Series('', index=df.index)
+    a_code_s = df[a_code_col].apply(clean_code) if a_code_col else pd.Series('', index=df.index)
+    d_name_s = df[d_name_col].apply(clean_emp_name) if d_name_col else pd.Series('', index=df.index)
+    a_name_s = df[a_name_col].apply(clean_emp_name) if a_name_col else pd.Series('', index=df.index)
+
+    biz_types, store_names, emp_names, person_keys, eff_codes = [], [], [], [], []
+    for r_bu, r_st, r_dc, r_ac, r_dn, r_an in zip(raw_biz_unit_s, raw_store_s, d_code_s, a_code_s, d_name_s, a_name_s):
+        is_direct_row = ("직매" in r_bu) or ("직매" in r_st) or (bool(r_dc) and not r_ac) or (bool(r_dn) and not r_an)
+        hint_biz = "직매장" if is_direct_row else "대리점"
+
+        r_cd = r_dc if is_direct_row else (r_ac or r_dc)
+        r_nm = r_dn if is_direct_row else (r_an or r_dn)
+
+        # 기본정보 판매처/사업장 변경명 우선 확인
+        st_info = sell_to_store.get(clean_str(r_st)) or sell_to_store.get(clean_str(r_bu))
+        if st_info:
+            base_biz, base_store = st_info
+        else:
+            base_biz = hint_biz
+            base_store = _normalize_store_name(r_st or r_bu, base_biz)
+
         matched_entry = None
-
-        # 1순위: 사원코드(SAP) 기준 매칭 (이동 인원은 매장명 일치 우선, 세종은 세종 통합)
         if r_cd and r_cd in code_to_entries:
-            cands = code_to_entries[r_cd]
-            if _is_sejong_store(r_st) or norm_st == "세종":
+            cands = [e for e in code_to_entries[r_cd] if e["biz_type"] == base_biz] or code_to_entries[r_cd]
+            if _is_sejong_store(r_st) or base_store == "세종":
                 matched_entry = next((e for e in cands if e["is_sejong"]), cands[0])
             else:
-                matched_entry = next((e for e in cands if e["store_name"] == norm_st), cands[0])
+                matched_entry = next((e for e in cands if e["store_name"] == base_store), cands[0])
 
-        # 2순위: (영업사원명, 매장명) 기준 매칭
         if matched_entry is None and r_nm:
-            if _is_sejong_store(r_st) or norm_st == "세종":
+            if _is_sejong_store(r_st) or base_store == "세종":
                 cands = name_store_to_entries.get((r_nm, "세종"), []) or name_store_to_entries.get((r_nm, ""), [])
                 if cands:
                     matched_entry = cands[0]
             else:
-                cands = name_store_to_entries.get((r_nm, norm_st), [])
+                cands = [e for e in name_store_to_entries.get((r_nm, base_store), []) if e["biz_type"] == base_biz]
                 if cands:
                     matched_entry = cands[0]
 
-        if matched_entry is not None:
-            b_t = matched_entry["biz_type"]
-            s_n = matched_entry["store_name"]
-            e_n = matched_entry["emp_name"]
-            p_k = matched_entry["person_key"]
-        else:
-            b_t = "직매장" if ("직매" in r_st or "직영" in r_st) else "대리점"
-            s_n = "세종" if _is_sejong_store(r_st) else (r_st if r_st else ("미분류 직매장" if b_t == "직매장" else "미분류 대리점"))
-            e_n = r_nm if r_nm else "미상"
-            p_k = e_n if s_n == "세종" else f"{s_n}__{e_n}"
+        b_t = matched_entry["biz_type"] if matched_entry else base_biz
+        # 매장별 합계는 기본정보 직매변경명/代변경명(base_store) 기준을 최우선으로 유지
+        s_n = "세종" if _is_sejong_store(r_st) or base_store == "세종" else (base_store if base_store else (matched_entry["store_name"] if matched_entry else "미분류"))
+        e_n = r_nm if r_nm else (matched_entry["emp_name"] if matched_entry else "미상")
+        p_k = e_n if s_n == "세종" else f"{s_n}__{e_n}"
 
         biz_types.append(b_t)
         store_names.append(s_n)
         emp_names.append(e_n)
         person_keys.append(p_k)
+        eff_codes.append(r_cd)
 
     df['biz_type'] = biz_types
     df['store_name'] = store_names
     df['emp_name'] = emp_names
     df['person_key'] = person_keys
-    df['emp_code'] = raw_code_s
+    df['emp_code'] = eff_codes
 
     df['raw_sq'] = pd.to_numeric(df[qty_col].astype(str).str.replace(',', ''), errors='coerce').fillna(0.0)
     if sale_qty_col is not None:
@@ -421,7 +470,7 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
         df['sale_qty'] = df['raw_sq']
     df['val_k'] = pd.to_numeric(df[amt_col].astype(str).str.replace(',', ''), errors='coerce').fillna(0.0) / 1000.0
 
-    # 추가된 2열 반영하여 기존 폴백 인덱스 +2 적용
+    # 추가된 2열("영업사원코드(SAP)", "영업사원명(SAP)") 반영하여 기존 폴백 인덱스 +2 적용
     p_cls = _col_str_safe(df, '상품분류명', 14)
     pname = _col_str_safe(df, '상품명', 15)
     coupon_col = _col_str_safe(df, '상품쿠폰 혜택명', 17)
@@ -805,7 +854,6 @@ def _on_store_change():
     st.session_state['p_emp_sel'] = '전체 영업사원명'
 
 
-# 상부 구분 선택: 영업3부 전체 / 직매장 / 대리점
 b_cols = st.columns([2.4, 2.0, 2.0, 5.6])
 with b_cols[0]:
     st.button(
@@ -837,7 +885,6 @@ with b_cols[2]:
 
 cur_scope = st.session_state['p_biz_scope']
 
-# 하위 계층 선택: 매장명 -> 영업사원명 (직매장/대리점 선택 시 노출)
 if cur_scope in ['직매장', '대리점']:
     scope_df_for_opts = df_pc[df_pc['biz_type'] == cur_scope]
     store_opts_list = sorted(list(set(scope_df_for_opts['store_name'].dropna().tolist())))
@@ -859,7 +906,7 @@ if cur_scope in ['직매장', '대리점']:
 
     sel_c1, sel_c2 = st.columns([6.0, 6.0])
     with sel_c1:
-        st.markdown("<div style='font-size:12.5px;font-weight:900;color:#0f172a;margin:4px 0 2px 0;'>🏬 매장명 선택</div>", unsafe_allow_html=True)
+        st.markdown("<div style='font-size:12.5px;font-weight:900;color:#0f172a;margin:4px 0 2px 0;'>🏬 매장명 선택 (기본정보 직매변경명/代변경명 기준)</div>", unsafe_allow_html=True)
         st.selectbox("매장명", store_select_opts, key="p_store_sel", on_change=_on_store_change, label_visibility="collapsed")
     with sel_c2:
         st.markdown("<div style='font-size:12.5px;font-weight:900;color:#0f172a;margin:4px 0 2px 0;'>👤 영업사원명 선택</div>", unsafe_allow_html=True)
@@ -880,7 +927,6 @@ elif cur_emp == '전체 영업사원명':
 else:
     target_title = f"{cur_scope} · {cur_store} · {cur_emp}"
 
-# 기간 비교 선택
 is_cp = (st.session_state['p_prev'] == ref_custom_opt)
 if is_cp:
     cols_q = st.columns([1.6, 3.0, 1.7, 3.3, 2.4])
@@ -1354,7 +1400,8 @@ if dc1 == '학생방':
         c2_df = df_sub[df_sub['coupon_tag'] == '조이책상할인']
         res['조이책상할인'] = {
             'cnt': int(c2_df['order_key'].nunique()) if not c2_df.empty else 0,
-            'qty': float(c2_df['qty_cnt'].sum()) if not c2_df.empty else 0.0,
+            'sale_qty': float(c2_df['sale_qty'].sum()) if not c2_df.empty else 0.0,
+            'rows': int(len(c2_df)),
             'pct': None,
             'multi_sets': 0
         }
@@ -1362,7 +1409,7 @@ if dc1 == '학생방':
         for t_name in ['조이책상+집중팩할인', '집중팩+의자할인', '조이책상+집중팩+단품할인']:
             sub_t = df_sub[df_sub['coupon_tag'] == t_name]
             if sub_t.empty:
-                res[t_name] = {'cnt': 0, 'qty': 0.0, 'pct': 0.0, 'multi_sets': 0}
+                res[t_name] = {'cnt': 0, 'sale_qty': 0.0, 'rows': 0, 'pct': 0.0, 'multi_sets': 0}
                 continue
             ok_cnt = 0
             multi_2plus = 0
@@ -1377,7 +1424,13 @@ if dc1 == '학생방':
                 if set_est >= 2:
                     multi_2plus += 1
             pct_val = (ok_cnt / joy_base_cnt * 100.0) if joy_base_cnt > 0 else 0.0
-            res[t_name] = {'cnt': ok_cnt, 'qty': float(ok_cnt), 'pct': pct_val, 'multi_sets': multi_2plus}
+            res[t_name] = {
+                'cnt': ok_cnt,
+                'sale_qty': float(sub_t['sale_qty'].sum()),
+                'rows': int(len(sub_t)),
+                'pct': pct_val,
+                'multi_sets': multi_2plus
+            }
         return joy_base_cnt, res
 
     jb_c, cp_c = _calc_coupon_summary(f_curr)
@@ -1388,9 +1441,14 @@ if dc1 == '학생방':
     if is_wk_view:
         w_cn = p_sc.split("(")[0].replace("▪️", "").strip()
         w_pn = p_sp.split("(")[0].replace("▪️", "").strip()
-        cp_lines.append(f"<b>조이책상할인</b>: <b>{w_cn} {cp_c['조이책상할인']['cnt']}개</b> / <b>{w_pn} {cp_p['조이책상할인']['cnt']}개</b>")
+        cp_lines.append(
+            f"<b>조이책상할인</b>: <b>{w_cn} {cp_c['조이책상할인']['cnt']}오더 ({cp_c['조이책상할인']['sale_qty']:,.0f}개·{cp_c['조이책상할인']['rows']}행)</b>"
+            f" / <b>{w_pn} {cp_p['조이책상할인']['cnt']}오더 ({cp_p['조이책상할인']['sale_qty']:,.0f}개·{cp_p['조이책상할인']['rows']}행)</b>"
+        )
     else:
-        cp_lines.append(f"<b>조이책상할인</b>: <b>{cp_c['조이책상할인']['cnt']}개</b>")
+        cp_lines.append(
+            f"<b>조이책상할인</b>: <b>{cp_c['조이책상할인']['cnt']}오더 ({cp_c['조이책상할인']['sale_qty']:,.0f}개·{cp_c['조이책상할인']['rows']}행)</b>"
+        )
 
     for k_cp in ['조이책상+집중팩할인', '집중팩+의자할인', '조이책상+집중팩+단품할인']:
         info_c = cp_c[k_cp]
@@ -1399,9 +1457,14 @@ if dc1 == '학생방':
         if is_wk_view:
             w_cn = p_sc.split("(")[0].replace("▪️", "").strip()
             w_pn = p_sp.split("(")[0].replace("▪️", "").strip()
-            cp_lines.append(f"<b>{k_cp}</b>: <b>{w_cn} {info_c['cnt']}개 ({info_c['pct']:.1f}%)</b> / <b>{w_pn} {info_p['cnt']}개 ({info_p['pct']:.1f}%)</b>{m_note}")
+            cp_lines.append(
+                f"<b>{k_cp}</b>: <b>{w_cn} {info_c['cnt']}오더 ({info_c['sale_qty']:,.0f}개·{info_c['rows']}행, {info_c['pct']:.1f}%)</b>"
+                f" / <b>{w_pn} {info_p['cnt']}오더 ({info_p['sale_qty']:,.0f}개·{info_p['rows']}행, {info_p['pct']:.1f}%)</b>{m_note}"
+            )
         else:
-            cp_lines.append(f"<b>{k_cp}</b>: <b>{info_c['cnt']}개 ({info_c['pct']:.1f}%)</b>{m_note}")
+            cp_lines.append(
+                f"<b>{k_cp}</b>: <b>{info_c['cnt']}오더 ({info_c['sale_qty']:,.0f}개·{info_c['rows']}행, {info_c['pct']:.1f}%)</b>{m_note}"
+            )
 
     st.markdown(
         f"<div style='background:#fef9c3;border:1px solid #facc15;border-left:5px solid #eab308;padding:8px 14px;border-radius:8px;margin:0 0 8px 0;'>"
