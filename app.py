@@ -2062,29 +2062,54 @@ def _render_top5_emp_card(title_lbl, items_list, accent_col):
 
 if dc1 == '학생방':
     jr_all_emp = f_curr[f_curr['room_raw'].astype(str).str.strip() == '자녀방'].copy() if not f_curr.empty else _empty_prod_df()
-    jr_all_emp = jr_all_emp[jr_all_emp['emp_name'].notna() & (jr_all_emp['emp_name'] != '') & (jr_all_emp['emp_name'] != '미상') & (~jr_all_emp['emp_name'].isin(EXCLUDED_HCS))]
+    jr_all_emp = jr_all_emp[
+        jr_all_emp['emp_name'].notna()
+        & (jr_all_emp['emp_name'] != '')
+        & (jr_all_emp['emp_name'] != '미상')
+        & (~jr_all_emp['emp_name'].isin(EXCLUDED_HCS))
+    ].copy()
+
+    def _fmt_emp_with_store(df_sub_emp):
+        if df_sub_emp is None or df_sub_emp.empty:
+            return pd.Series([], dtype=str)
+        st_map = (
+            df_sub_emp.groupby('emp_name')['store_name']
+            .agg(lambda s: " / ".join(sorted({str(x).strip() for x in s if str(x).strip() and str(x).strip() != '미분류'})))
+        )
+        return df_sub_emp['emp_name'].map(
+            lambda nm: f"{nm} <span style='font-size:11.5px;color:#475569;'>({st_map.get(nm, '')})</span>" if st_map.get(nm, '') else nm
+        )
 
     def _top5_amt_qty(df_r):
         if df_r is None or df_r.empty:
             return []
-        g_emp = df_r.groupby('emp_name', as_index=False).agg(
-            val=('val_k', 'sum'),
-            qty=('raw_sq', 'sum')
-        ).sort_values('val', ascending=False).head(5)
-        return [(r['emp_name'], f"{r['val']:,.0f} ({r['qty']:,.0f}세트)") for _, r in g_emp.iterrows()]
+        tmp_r = df_r.copy()
+        tmp_r['emp_disp'] = _fmt_emp_with_store(tmp_r)
+        g_emp = (
+            tmp_r.groupby('emp_disp', as_index=False)
+            .agg(val=('val_k', 'sum'), qty=('raw_sq', 'sum'))
+            .sort_values('val', ascending=False)
+            .head(5)
+        )
+        return [(r['emp_disp'], f"{r['val']:,.0f} ({r['qty']:,.0f}세트)") for _, r in g_emp.iterrows()]
 
     top5_jr_all = _top5_amt_qty(jr_all_emp)
 
     jr_desk_base = jr_all_emp[
-        jr_all_emp['igrp_raw'].astype(str).str.contains('책상', na=False) &
-        (~jr_all_emp['igrp_raw'].astype(str).str.contains('의자', na=False)) &
-        (~jr_all_emp['pname_raw'].astype(str).str.contains('보조책상', na=False))
+        jr_all_emp['igrp_raw'].astype(str).str.contains('책상', na=False)
+        & (~jr_all_emp['igrp_raw'].astype(str).str.contains('의자', na=False))
+        & (~jr_all_emp['pname_raw'].astype(str).str.contains('보조책상', na=False))
     ]
     top5_joy_s2 = _top5_amt_qty(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이 S2'])
     top5_joy_a = _top5_amt_qty(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이A'])
 
     cp_jip_df = f_curr[f_curr['coupon_tag'] == '조이책상+집중팩할인'].copy() if not f_curr.empty else _empty_prod_df()
-    cp_jip_df = cp_jip_df[cp_jip_df['emp_name'].notna() & (cp_jip_df['emp_name'] != '') & (cp_jip_df['emp_name'] != '미상') & (~cp_jip_df['emp_name'].isin(EXCLUDED_HCS))]
+    cp_jip_df = cp_jip_df[
+        cp_jip_df['emp_name'].notna()
+        & (cp_jip_df['emp_name'] != '')
+        & (cp_jip_df['emp_name'] != '미상')
+        & (~cp_jip_df['emp_name'].isin(EXCLUDED_HCS))
+    ].copy()
     top5_jip_emp = []
     if not cp_jip_df.empty:
         valid_jip_okeys = set()
@@ -2096,10 +2121,17 @@ if dc1 == '학생방':
             ql = float(sq_col[p_col.str.contains('책상조명', na=False)].sum()) if p_col.str.contains('책상조명', na=False).any() else 0.0
             if qh >= 1 and qa >= 1 and ql >= 1:
                 valid_jip_okeys.add(ok)
-        v_df = cp_jip_df[cp_jip_df['order_key'].isin(valid_jip_okeys)]
+        v_df = cp_jip_df[cp_jip_df['order_key'].isin(valid_jip_okeys)].copy()
         if not v_df.empty:
-            c_emp = v_df.groupby('emp_name', as_index=False)['order_key'].nunique().rename(columns={'order_key': 'cnt'}).sort_values('cnt', ascending=False).head(5)
-            top5_jip_emp = [(r['emp_name'], f"{int(r['cnt'])}건") for _, r in c_emp.iterrows()]
+            v_df['emp_disp'] = _fmt_emp_with_store(v_df)
+            c_emp = (
+                v_df.groupby('emp_disp', as_index=False)['order_key']
+                .nunique()
+                .rename(columns={'order_key': 'cnt'})
+                .sort_values('cnt', ascending=False)
+                .head(5)
+            )
+            top5_jip_emp = [(r['emp_disp'], f"{int(r['cnt'])}건") for _, r in c_emp.iterrows()]
 
     st.markdown(
         "<div style='font-size:15.5px;font-weight:900;color:#0f172a;margin:10px 0 6px 2px;'>"
