@@ -531,6 +531,7 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
         (cat1 == '학생방') &
         igrp.str.contains('책상', na=False) &
         (~igrp.str.contains('의자', na=False)) &
+        (~iname.str.contains('보조책상', na=False)) &
         (mgrp.str.contains('조이', case=False, na=False) | mname.str.contains('조이', case=False, na=False))
     )
 
@@ -1393,9 +1394,16 @@ if dc1 == '학생방':
             joy_base_cnt = float(jd_df['order_key'].nunique())
 
         res = {}
-        c2_df = df_sub[df_sub['coupon_tag'] == '조이책상할인']
+
+        # 조이책상할인 ([OFF 신학기] 조이시리즈 특가): 조이책상(보조책상 제외) 세트수량 합계 + 조이S2 / 조이A 구분
+        c2_jd = jd_df[jd_df['coupon_tag'] == '조이책상할인']
+        c2_tot_q = float(c2_jd['qty_cnt'].sum()) if not c2_jd.empty else 0.0
+        c2_s2_q = float(c2_jd[c2_jd['mgrp_raw'].astype(str).str.strip() == '조이 S2']['qty_cnt'].sum()) if not c2_jd.empty else 0.0
+        c2_sa_q = float(c2_jd[c2_jd['mgrp_raw'].astype(str).str.strip() == '조이A']['qty_cnt'].sum()) if not c2_jd.empty else 0.0
         res['조이책상할인'] = {
-            'cnt': int(c2_df['order_key'].nunique()) if not c2_df.empty else 0,
+            'cnt': int(round(c2_tot_q)),
+            's2_cnt': int(round(c2_s2_q)),
+            'sa_cnt': int(round(c2_sa_q)),
             'pct': None,
             'multi_sets': 0
         }
@@ -1421,10 +1429,8 @@ if dc1 == '학생방':
                     q_acc = float(sq_col[m_acc].sum()) if m_acc.any() else 0.0
                     q_light = float(sq_col[m_light].sum()) if m_light.any() else 0.0
 
-                    # 거치대, 책상장 ACC, 책상조명 3종 옵션이 모두 1개 이상 있어야 쿠폰 1건 인정
                     if q_holder >= 1 and q_acc >= 1 and q_light >= 1:
                         ok_cnt += 1
-                        # 3종 모두 2개 이상이면 2세트 이상 구매로 인정
                         if min(q_holder, q_acc, q_light) >= 2:
                             multi_2plus += 1
             else:
@@ -1440,12 +1446,19 @@ if dc1 == '학생방':
     is_wk_view = ("▪️" in str(p_sc)) or ("▪️" in str(p_sp))
 
     cp_lines = []
+    c2_info_c = cp_c.get('조이책상할인', {'cnt': 0, 's2_cnt': 0, 'sa_cnt': 0})
+    c2_info_p = cp_p.get('조이책상할인', {'cnt': 0, 's2_cnt': 0, 'sa_cnt': 0})
     if is_wk_view:
         w_cn = p_sc.split("(")[0].replace("▪️", "").strip()
         w_pn = p_sp.split("(")[0].replace("▪️", "").strip()
-        cp_lines.append(f"<b>조이책상할인</b>: <b>{w_cn} {cp_c['조이책상할인']['cnt']}개</b> / <b>{w_pn} {cp_p['조이책상할인']['cnt']}개</b>")
+        cp_lines.append(
+            f"<b>조이책상할인</b>: <b>{w_cn} {c2_info_c['cnt']}개 (조이S2 {c2_info_c['s2_cnt']}개 · 조이A {c2_info_c['sa_cnt']}개)</b> / "
+            f"<b>{w_pn} {c2_info_p['cnt']}개 (조이S2 {c2_info_p['s2_cnt']}개 · 조이A {c2_info_p['sa_cnt']}개)</b>"
+        )
     else:
-        cp_lines.append(f"<b>조이책상할인</b>: <b>{cp_c['조이책상할인']['cnt']}개</b>")
+        cp_lines.append(
+            f"<b>조이책상할인</b>: <b>{c2_info_c['cnt']}개 (조이S2 {c2_info_c['s2_cnt']}개 · 조이A {c2_info_c['sa_cnt']}개)</b>"
+        )
 
     for k_cp in ['조이책상+집중팩할인', '집중팩+의자할인', '조이책상+집중팩+단품할인']:
         info_c = cp_c[k_cp]
