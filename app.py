@@ -395,7 +395,6 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     d_name_col = _find_direct_name_col(df)
     a_name_col = _find_dealer_name_col(df)
 
-    # 추가된 2열 반영하여 수량/금액 폴백 인덱스 +2 적용 (세트 수량 29, 판매 수량 30, 소비자가/OMS 32)
     qty_col = '세트 수량' if '세트 수량' in df.columns else uniq_headers[min(29, max_len - 1)]
     sale_qty_col = next((c for c in df.columns if '판매 수량' in c or '판매수량' in c), None)
     amt_col = next((c for c in df.columns if '소비자가' in c or 'OMS' in c), None)
@@ -419,7 +418,6 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
         r_cd = r_dc if is_direct_row else (r_ac or r_dc)
         r_nm = r_dn if is_direct_row else (r_an or r_dn)
 
-        # 기본정보 판매처/사업장 변경명 우선 확인
         st_info = sell_to_store.get(clean_str(r_st)) or sell_to_store.get(clean_str(r_bu))
         if st_info:
             base_biz, base_store = st_info
@@ -446,7 +444,6 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
                     matched_entry = cands[0]
 
         b_t = matched_entry["biz_type"] if matched_entry else base_biz
-        # 매장별 합계는 기본정보 직매변경명/代변경명(base_store) 기준을 최우선으로 유지
         s_n = "세종" if _is_sejong_store(r_st) or base_store == "세종" else (base_store if base_store else (matched_entry["store_name"] if matched_entry else "미분류"))
         e_n = r_nm if r_nm else (matched_entry["emp_name"] if matched_entry else "미상")
         p_k = e_n if s_n == "세종" else f"{s_n}__{e_n}"
@@ -470,7 +467,6 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
         df['sale_qty'] = df['raw_sq']
     df['val_k'] = pd.to_numeric(df[amt_col].astype(str).str.replace(',', ''), errors='coerce').fillna(0.0) / 1000.0
 
-    # 추가된 2열("영업사원코드(SAP)", "영업사원명(SAP)") 반영하여 기존 폴백 인덱스 +2 적용
     p_cls = _col_str_safe(df, '상품분류명', 14)
     pname = _col_str_safe(df, '상품명', 15)
     coupon_col = _col_str_safe(df, '상품쿠폰 혜택명', 17)
@@ -1400,8 +1396,6 @@ if dc1 == '학생방':
         c2_df = df_sub[df_sub['coupon_tag'] == '조이책상할인']
         res['조이책상할인'] = {
             'cnt': int(c2_df['order_key'].nunique()) if not c2_df.empty else 0,
-            'sale_qty': float(c2_df['sale_qty'].sum()) if not c2_df.empty else 0.0,
-            'rows': int(len(c2_df)),
             'pct': None,
             'multi_sets': 0
         }
@@ -1409,28 +1403,31 @@ if dc1 == '학생방':
         for t_name in ['조이책상+집중팩할인', '집중팩+의자할인', '조이책상+집중팩+단품할인']:
             sub_t = df_sub[df_sub['coupon_tag'] == t_name]
             if sub_t.empty:
-                res[t_name] = {'cnt': 0, 'sale_qty': 0.0, 'rows': 0, 'pct': 0.0, 'multi_sets': 0}
+                res[t_name] = {'cnt': 0, 'pct': 0.0, 'multi_sets': 0}
                 continue
             ok_cnt = 0
             multi_2plus = 0
             for ok, g_ok in sub_t.groupby('order_key'):
-                ok_cnt += 1
                 p_col = g_ok['pname_raw'].astype(str)
-                c_holder = int(p_col.str.contains('거치대', na=False).sum())
-                c_acc = int(p_col.str.contains(r'책상장\s*ACC', regex=True, na=False).sum())
-                c_light = int(p_col.str.contains('책상조명', na=False).sum())
-                pos_c = [x for x in [c_holder, c_acc, c_light] if x > 0]
-                set_est = max(pos_c) if pos_c else max(1, int(round(float(g_ok['sale_qty'].sum()))))
-                if set_est >= 2:
-                    multi_2plus += 1
+                sq_col = pd.to_numeric(g_ok['sale_qty'], errors='coerce').fillna(0.0)
+
+                m_holder = p_col.str.contains('거치대', na=False)
+                m_acc = p_col.str.contains(r'책상장\s*ACC', regex=True, na=False)
+                m_light = p_col.str.contains('책상조명', na=False)
+
+                q_holder = float(sq_col[m_holder].sum()) if m_holder.any() else 0.0
+                q_acc = float(sq_col[m_acc].sum()) if m_acc.any() else 0.0
+                q_light = float(sq_col[m_light].sum()) if m_light.any() else 0.0
+
+                # 거치대, 책상장 ACC, 책상조명 3종 옵션이 모두 1개 이상 있어야 쿠폰 1건 인정
+                if q_holder >= 1 and q_acc >= 1 and q_light >= 1:
+                    ok_cnt += 1
+                    # 3종 모두 2개 이상이면 2세트 이상 구매로 인정 (1/2/1 등은 쿠폰 1건 인정, 2세트는 제외)
+                    if min(q_holder, q_acc, q_light) >= 2:
+                        multi_2plus += 1
+
             pct_val = (ok_cnt / joy_base_cnt * 100.0) if joy_base_cnt > 0 else 0.0
-            res[t_name] = {
-                'cnt': ok_cnt,
-                'sale_qty': float(sub_t['sale_qty'].sum()),
-                'rows': int(len(sub_t)),
-                'pct': pct_val,
-                'multi_sets': multi_2plus
-            }
+            res[t_name] = {'cnt': ok_cnt, 'pct': pct_val, 'multi_sets': multi_2plus}
         return joy_base_cnt, res
 
     jb_c, cp_c = _calc_coupon_summary(f_curr)
@@ -1441,14 +1438,9 @@ if dc1 == '학생방':
     if is_wk_view:
         w_cn = p_sc.split("(")[0].replace("▪️", "").strip()
         w_pn = p_sp.split("(")[0].replace("▪️", "").strip()
-        cp_lines.append(
-            f"<b>조이책상할인</b>: <b>{w_cn} {cp_c['조이책상할인']['cnt']}오더 ({cp_c['조이책상할인']['sale_qty']:,.0f}개·{cp_c['조이책상할인']['rows']}행)</b>"
-            f" / <b>{w_pn} {cp_p['조이책상할인']['cnt']}오더 ({cp_p['조이책상할인']['sale_qty']:,.0f}개·{cp_p['조이책상할인']['rows']}행)</b>"
-        )
+        cp_lines.append(f"<b>조이책상할인</b>: <b>{w_cn} {cp_c['조이책상할인']['cnt']}개</b> / <b>{w_pn} {cp_p['조이책상할인']['cnt']}개</b>")
     else:
-        cp_lines.append(
-            f"<b>조이책상할인</b>: <b>{cp_c['조이책상할인']['cnt']}오더 ({cp_c['조이책상할인']['sale_qty']:,.0f}개·{cp_c['조이책상할인']['rows']}행)</b>"
-        )
+        cp_lines.append(f"<b>조이책상할인</b>: <b>{cp_c['조이책상할인']['cnt']}개</b>")
 
     for k_cp in ['조이책상+집중팩할인', '집중팩+의자할인', '조이책상+집중팩+단품할인']:
         info_c = cp_c[k_cp]
@@ -1457,14 +1449,9 @@ if dc1 == '학생방':
         if is_wk_view:
             w_cn = p_sc.split("(")[0].replace("▪️", "").strip()
             w_pn = p_sp.split("(")[0].replace("▪️", "").strip()
-            cp_lines.append(
-                f"<b>{k_cp}</b>: <b>{w_cn} {info_c['cnt']}오더 ({info_c['sale_qty']:,.0f}개·{info_c['rows']}행, {info_c['pct']:.1f}%)</b>"
-                f" / <b>{w_pn} {info_p['cnt']}오더 ({info_p['sale_qty']:,.0f}개·{info_p['rows']}행, {info_p['pct']:.1f}%)</b>{m_note}"
-            )
+            cp_lines.append(f"<b>{k_cp}</b>: <b>{w_cn} {info_c['cnt']}개 ({info_c['pct']:.1f}%)</b> / <b>{w_pn} {info_p['cnt']}개 ({info_p['pct']:.1f}%)</b>{m_note}")
         else:
-            cp_lines.append(
-                f"<b>{k_cp}</b>: <b>{info_c['cnt']}오더 ({info_c['sale_qty']:,.0f}개·{info_c['rows']}행, {info_c['pct']:.1f}%)</b>{m_note}"
-            )
+            cp_lines.append(f"<b>{k_cp}</b>: <b>{info_c['cnt']}개 ({info_c['pct']:.1f}%)</b>{m_note}")
 
     st.markdown(
         f"<div style='background:#fef9c3;border:1px solid #facc15;border-left:5px solid #eab308;padding:8px 14px;border-radius:8px;margin:0 0 8px 0;'>"
