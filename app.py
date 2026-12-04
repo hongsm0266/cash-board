@@ -71,22 +71,28 @@ css_styles = [
     "<style>",
     "@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');",
     "html, body, [class*='css'], [class*='st-'], th, td { font-family: 'Noto Sans KR', sans-serif !important; }",
-    "div[data-testid='stTabs'] button { font-size: 15px !important; font-weight: 700 !important; color: #94a3b8 !important; }",
+    "div[data-testid='stTabs'] button { font-size: 15px !important; font-weight: 800 !important; color: #64748b !important; padding: 8px 16px !important; }",
     "div[data-testid='stTabs'] button[aria-selected='true'] { color: #b91c1c !important; font-weight: 900 !important; border-bottom: 3px solid #dc2626 !important; }",
     "div[data-testid='stSelectbox'] div[data-baseweb='select'] > div { border: 2px solid #1e293b !important; background-color: #ffffff !important; color: #0f172a !important; font-weight: 900 !important; }",
     "div[data-testid='stSelectbox'] div[data-baseweb='select'] * { color: #0f172a !important; font-weight: 900 !important; }",
-    ".hero-banner { background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 55%, #dc2626 100%); color: white; padding: 14px 18px 12px 18px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #991b1b; box-shadow: 0 4px 10px rgba(127,29,29,0.18); }",
+    ".hero-banner { background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 55%, #dc2626 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 12px; border: 2px solid #991b1b; box-shadow: 0 4px 12px rgba(127,29,29,0.2); }",
     ".hero-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }",
-    ".hero-title { font-size: 18px !important; font-weight: 900 !important; color: #ffffff !important; margin: 0; }",
-    ".hero-sub { font-size: 13px; font-weight: 900; color: #fde047; }",
+    ".hero-title { font-size: 20px !important; font-weight: 900 !important; color: #ffffff !important; margin: 0; }",
+    ".hero-sub { font-size: 14px; font-weight: 900; color: #fde047; }",
+    ".filter-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }",
+    ".summary-box-curr { background: #0f172a; color: #ffffff; padding: 14px 18px; border-radius: 10px; border-left: 6px solid #facc15; box-shadow: 0 3px 10px rgba(15,23,42,0.12); height: 100%; }",
+    ".summary-box-prev { background: #f8fafc; color: #0f172a; padding: 14px 18px; border-radius: 10px; border: 1.5px solid #cbd5e1; border-left: 6px solid #2563eb; box-shadow: 0 3px 10px rgba(15,23,42,0.06); height: 100%; }",
+    ".sum-main-line { font-size: 16px; font-weight: 900; line-height: 1.5; }",
+    ".sum-sub-line { font-size: 14.5px; font-weight: 900; line-height: 1.5; margin-top: 6px; padding-left: 4px; }",
+    ".section-card { border-radius: 10px; padding: 11px 16px; margin: 8px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }",
     ".vdt-table-container { width: 100%; max-height: 65vh; overflow: auto; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 8px; }",
-    ".wow-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; margin-bottom: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }",
-    ".wow-table thead th { position: static !important; height: auto !important; vertical-align: middle !important; background-color: #1e293b; color: white; padding: 6px 3px !important; text-align: center; border: 1px solid #334155; font-weight: 900; font-size: 12px; line-height: 1.25 !important; word-break: keep-all; }",
-    ".wow-table thead th.sub-th { background-color: #334155 !important; color: #e2e8f0 !important; font-size: 11px !important; font-weight: 800 !important; padding: 4px 2px !important; }",
-    ".wow-table td { padding: 4px 4px; text-align: right; border: 1px solid #cbd5e1; background-color: white; font-size: 13px; font-weight: 900; letter-spacing: -0.2px; word-break: keep-all; vertical-align: middle; line-height: 1.2; }",
-    ".wow-table td.sub-td { font-size: 12.5px; font-weight: 900; background-color: #e2e8f0; color: #0f172a; padding: 4px 4px; }",
+    ".wow-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }",
+    ".wow-table thead th { position: static !important; height: auto !important; vertical-align: middle !important; background-color: #1e293b; color: white; padding: 7px 4px !important; text-align: center; border: 1px solid #334155; font-weight: 900; font-size: 12.5px; line-height: 1.25 !important; word-break: keep-all; }",
+    ".wow-table thead th.sub-th { background-color: #334155 !important; color: #e2e8f0 !important; font-size: 11.5px !important; font-weight: 800 !important; padding: 5px 3px !important; }",
+    ".wow-table td { padding: 5px 5px; text-align: right; border: 1px solid #cbd5e1; background-color: white; font-size: 13.5px; font-weight: 900; letter-spacing: -0.2px; word-break: keep-all; vertical-align: middle; line-height: 1.25; }",
+    ".wow-table td.sub-td { font-size: 13px; font-weight: 900; background-color: #e2e8f0; color: #0f172a; padding: 5px 5px; }",
     ".wow-same { color: #475569; font-weight: 800; }",
-    "div.stButton > button { background: #ffffff !important; color: #0f172a !important; font-size: 12px !important; font-weight: 900 !important; border-radius: 6px !important; padding: 5px 8px !important; border: 1px solid #cbd5e1 !important; height: auto !important; min-height: 36px; border-bottom: 2px solid #94a3b8 !important; transition: all 0.1s ease !important; white-space: nowrap !important; }",
+    "div.stButton > button { background: #ffffff !important; color: #0f172a !important; font-size: 13px !important; font-weight: 900 !important; border-radius: 7px !important; padding: 6px 10px !important; border: 1px solid #cbd5e1 !important; height: auto !important; min-height: 38px; border-bottom: 2px solid #94a3b8 !important; transition: all 0.1s ease !important; white-space: nowrap !important; }",
     "div.stButton > button[kind='primary'] { background: #fef2f2 !important; color: #b91c1c !important; border: 1px solid #fca5a5 !important; border-bottom: 2px solid #dc2626 !important; }",
     "</style>"
 ]
@@ -259,7 +265,7 @@ def _norm_storage_name(d_name, bg_raw):
     return f"{base_n}({bg_d})"
 
 
-def _classify_storage_group(p_cls_val, mdiv_val, igrp_val, room_val):
+def _classify_storage_group(mdiv_val, igrp_val, room_val):
     md = str(mdiv_val or '').strip()
     ig = str(igrp_val or '').strip()
     rm = str(room_val or '').strip()
@@ -288,7 +294,7 @@ def _empty_prod_df():
         'site_no', 'sales_order', 'order_key', 'dt',
         'biz_type', 'store_name', 'emp_name', 'person_key', 'emp_code',
         'pname_raw', 'igrp_raw', 'mgrp_raw', 'mname_raw', 'umodel_raw', 'mdiv_raw',
-        'storage_grp', 'is_child_room_no_aux_desk',
+        'room_raw', 'storage_grp', 'is_child_room_no_aux_desk',
         'raw_sq', 'qty_cnt', 'sale_qty', 'is_amt_only', 'val_k', 'cat1', 'cat2', 'cat3', 'cat4',
         'coupon_tag', 'is_fourseason', 'is_fs_567', 'is_bed_q_up', 'is_matt_q_up',
         'is_on_biz', 'is_on_order', 'is_joy_desk', 'is_basic_grp', 'is_sig_grp', 'is_milan_wardrobe'
@@ -500,7 +506,6 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     on_sites = set(df.loc[df['is_on_biz'], 'site_no'].unique())
     df['is_on_order'] = df['order_key'].isin(on_keys) | df['site_no'].isin(on_sites)
 
-    # 8대 품목 분류: 수납(붙박이장+옷장+빌트인+드레스룸 통합), 침실침대, 매트리스, 소파, 주방(식탁·의자), 학생방, 서재, 기타
     cat1 = pd.Series('기타', index=df.index)
     cat1[room == '서재'] = '서재'
     cat1[igrp == '서재침대'] = '서재'
@@ -519,10 +524,11 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     df['mname_raw'] = mname
     df['umodel_raw'] = umodel
     df['mdiv_raw'] = mdiv
+    df['room_raw'] = room
 
     df['storage_grp'] = [
-        _classify_storage_group(pc_v, md_v, ig_v, rm_v)
-        for pc_v, md_v, ig_v, rm_v in zip(p_cls, mdiv, igrp, room)
+        _classify_storage_group(md_v, ig_v, rm_v)
+        for md_v, ig_v, rm_v in zip(mdiv, igrp, room)
     ]
     df['is_child_room_no_aux_desk'] = (
         (room == '자녀방') &
@@ -553,7 +559,6 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
         (mgrp.str.contains('조이', case=False, na=False) | mname.str.contains('조이', case=False, na=False))
     )
 
-    # 수납(붙박이장, 옷장, 빌트인, 드레스룸) 집계 — 몸통 판별 로직 유지
     st_mask = (df['cat1'] == '수납')
     if st_mask.any():
         idx_m = df.index[st_mask]
@@ -720,7 +725,7 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
         'site_no', 'sales_order', 'order_key', 'dt',
         'biz_type', 'store_name', 'emp_name', 'person_key', 'emp_code',
         'pname_raw', 'igrp_raw', 'mgrp_raw', 'mname_raw', 'umodel_raw', 'mdiv_raw',
-        'storage_grp', 'is_child_room_no_aux_desk',
+        'room_raw', 'storage_grp', 'is_child_room_no_aux_desk',
         'raw_sq', 'qty_cnt', 'sale_qty', 'is_amt_only', 'val_k', 'cat1', 'cat2', 'cat3', 'cat4',
         'coupon_tag', 'is_fourseason', 'is_fs_567', 'is_bed_q_up', 'is_matt_q_up',
         'is_on_biz', 'is_on_order', 'is_joy_desk', 'is_basic_grp', 'is_sig_grp', 'is_milan_wardrobe'
@@ -812,12 +817,16 @@ p_m_lbls = sorted(
 p_curr_opts = ref_mtd_opts + p_m_lbls + list(reversed(p_wk_labels))
 p_prev_opts = ["전월동일누적분", "전전월동일누적분", "전년동일누적분", ref_custom_opt] + p_m_lbls + list(reversed(p_wk_labels))
 
+# 초기 진입 시 직전 주차(예: 48주)가 조회 기준, 그 전 주(예: 47주)가 비교 기준이 되도록 기본값 설정
+default_curr_wk = p_wk_labels[-2] if len(p_wk_labels) >= 2 else p_curr_opts[0]
+default_prev_wk = p_wk_labels[-3] if len(p_wk_labels) >= 3 else p_prev_opts[0]
+
 for pk, pv_i in {
     'p_biz_scope': '영업3부 전체',
     'p_store_sel': '전체 매장명',
     'p_emp_sel': '전체 영업사원명',
-    'p_curr': ref_curr_mtd,
-    'p_prev': '전월동일누적분',
+    'p_curr': default_curr_wk,
+    'p_prev': default_prev_wk,
     'p_custom_prev_dt': def_c_prev,
     'p_custom_curr_dt': ref_dt,
     'p_drill_c1': '🏠 전체 8대 품목',
@@ -835,9 +844,9 @@ elif st.session_state.get('p_drill_c1') == '드레스룸':
 if str(st.session_state.get('p_curr', '')).endswith("당월누적") and st.session_state.get('p_curr') != ref_curr_mtd:
     st.session_state['p_curr'] = ref_curr_mtd
 elif st.session_state['p_curr'] not in p_curr_opts:
-    st.session_state['p_curr'] = p_curr_opts[0]
+    st.session_state['p_curr'] = default_curr_wk
 if st.session_state['p_prev'] not in p_prev_opts:
-    st.session_state['p_prev'] = p_prev_opts[0]
+    st.session_state['p_prev'] = default_prev_wk
 
 
 def _on_p_curr_change():
@@ -861,10 +870,9 @@ def _on_p_curr_change():
         if idx_m + 1 < len(p_m_lbls) and p_m_lbls[idx_m + 1] in p_prev_opts:
             st.session_state['p_prev'] = p_m_lbls[idx_m + 1]
     elif cur_v in p_wk_labels:
-        rev_wk = list(reversed(p_wk_labels))
-        idx_w = rev_wk.index(cur_v)
-        if idx_w + 1 < len(rev_wk) and rev_wk[idx_w + 1] in p_prev_opts:
-            st.session_state['p_prev'] = rev_wk[idx_w + 1]
+        idx_w = p_wk_labels.index(cur_v)
+        if idx_w - 1 >= 0 and p_wk_labels[idx_w - 1] in p_prev_opts:
+            st.session_state['p_prev'] = p_wk_labels[idx_w - 1]
 
 
 def _set_biz_scope(scope_val):
@@ -877,6 +885,7 @@ def _on_store_change():
     st.session_state['p_emp_sel'] = '전체 영업사원명'
 
 
+st.markdown("<div class='filter-card'>", unsafe_allow_html=True)
 b_cols = st.columns([2.4, 2.0, 2.0, 5.6])
 with b_cols[0]:
     st.button(
@@ -929,10 +938,10 @@ if cur_scope in ['직매장', '대리점']:
 
     sel_c1, sel_c2 = st.columns([6.0, 6.0])
     with sel_c1:
-        st.markdown("<div style='font-size:12.5px;font-weight:900;color:#0f172a;margin:4px 0 2px 0;'>🏬 매장명 선택 (기본정보 직매변경명/代변경명 기준)</div>", unsafe_allow_html=True)
+        st.markdown("<div style='font-size:13px;font-weight:900;color:#0f172a;margin:6px 0 3px 0;'>🏬 매장명 선택 (기본정보 직매변경명/代변경명 기준)</div>", unsafe_allow_html=True)
         st.selectbox("매장명", store_select_opts, key="p_store_sel", on_change=_on_store_change, label_visibility="collapsed")
     with sel_c2:
-        st.markdown("<div style='font-size:12.5px;font-weight:900;color:#0f172a;margin:4px 0 2px 0;'>👤 영업사원명 선택</div>", unsafe_allow_html=True)
+        st.markdown("<div style='font-size:13px;font-weight:900;color:#0f172a;margin:6px 0 3px 0;'>👤 영업사원명 선택</div>", unsafe_allow_html=True)
         st.selectbox("영업사원명", emp_select_opts, key="p_emp_sel", label_visibility="collapsed")
 else:
     st.session_state['p_store_sel'] = '전체 매장명'
@@ -954,33 +963,34 @@ is_cp = (st.session_state['p_prev'] == ref_custom_opt)
 if is_cp:
     cols_q = st.columns([1.6, 3.0, 1.7, 3.3, 2.4])
     with cols_q[0]:
-        st.markdown("<div style='padding-top:26px;font-weight:800;font-size:13.5px;color:#334155;'>📅 기간 비교</div>", unsafe_allow_html=True)
+        st.markdown("<div style='padding-top:26px;font-weight:900;font-size:14px;color:#0f172a;'>📅 기간 비교</div>", unsafe_allow_html=True)
     with cols_q[1]:
-        st.markdown("<div style='color:#475569;font-size:12px;font-weight:800;margin-bottom:4px;'>⬅️ 비교 기준</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color:#475569;font-size:12.5px;font-weight:900;margin-bottom:4px;'>⬅️ 비교 기준</div>", unsafe_allow_html=True)
         p_sp = st.selectbox("비교", p_prev_opts, index=p_prev_opts.index(st.session_state['p_prev']), key="p_prev", label_visibility="collapsed")
     with cols_q[2]:
-        st.markdown("<div style='color:#1e3a8a;font-size:12px;font-weight:800;margin-bottom:4px;'>비교일 지정</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color:#1e3a8a;font-size:12.5px;font-weight:900;margin-bottom:4px;'>비교일 지정</div>", unsafe_allow_html=True)
         p_cdt = st.date_input("비교일", value=st.session_state['p_custom_prev_dt'], min_value=p_min_d, max_value=p_max_d, key="p_custom_prev_dt", label_visibility="collapsed")
     with cols_q[3]:
-        st.markdown("<div style='color:#991b1b;font-size:12px;font-weight:800;margin-bottom:4px;'>➡️ 조회 기준</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color:#991b1b;font-size:12.5px;font-weight:900;margin-bottom:4px;'>➡️ 조회 기준</div>", unsafe_allow_html=True)
         p_sc = st.selectbox("조회", p_curr_opts, index=p_curr_opts.index(st.session_state['p_curr']), key="p_curr", on_change=_on_p_curr_change, label_visibility="collapsed")
     with cols_q[4]:
-        st.markdown("<div style='color:#0f172a;font-size:12px;font-weight:800;margin-bottom:4px;'>📅 조회일 달력</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color:#0f172a;font-size:12.5px;font-weight:900;margin-bottom:4px;'>📅 조회일 달력</div>", unsafe_allow_html=True)
         p_qdt = st.date_input("조회일", min_value=p_min_d, max_value=p_max_d, key="p_custom_curr_dt", on_change=_sync_prod_cal_to_curr, label_visibility="collapsed")
 else:
     p_cdt = st.session_state['p_custom_prev_dt']
     cols_q = st.columns([1.6, 3.8, 4.0, 2.6])
     with cols_q[0]:
-        st.markdown("<div style='padding-top:26px;font-weight:800;font-size:13.5px;color:#334155;'>📅 기간 비교</div>", unsafe_allow_html=True)
+        st.markdown("<div style='padding-top:26px;font-weight:900;font-size:14px;color:#0f172a;'>📅 기간 비교</div>", unsafe_allow_html=True)
     with cols_q[1]:
-        st.markdown("<div style='color:#475569;font-size:12px;font-weight:800;margin-bottom:4px;'>⬅️ 비교 기준</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color:#475569;font-size:12.5px;font-weight:900;margin-bottom:4px;'>⬅️ 비교 기준</div>", unsafe_allow_html=True)
         p_sp = st.selectbox("비교", p_prev_opts, index=p_prev_opts.index(st.session_state['p_prev']), key="p_prev", label_visibility="collapsed")
     with cols_q[2]:
-        st.markdown("<div style='color:#991b1b;font-size:12px;font-weight:800;margin-bottom:4px;'>➡️ 조회 기준</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color:#991b1b;font-size:12.5px;font-weight:900;margin-bottom:4px;'>➡️ 조회 기준</div>", unsafe_allow_html=True)
         p_sc = st.selectbox("조회", p_curr_opts, index=p_curr_opts.index(st.session_state['p_curr']), key="p_curr", on_change=_on_p_curr_change, label_visibility="collapsed")
     with cols_q[3]:
-        st.markdown("<div style='color:#0f172a;font-size:12px;font-weight:800;margin-bottom:4px;'>📅 조회일 달력</div>", unsafe_allow_html=True)
+        st.markdown("<div style='color:#0f172a;font-size:12.5px;font-weight:900;margin-bottom:4px;'>📅 조회일 달력</div>", unsafe_allow_html=True)
         p_qdt = st.date_input("조회일", min_value=p_min_d, max_value=p_max_d, key="p_custom_curr_dt", on_change=_sync_prod_cal_to_curr, label_visibility="collapsed")
+st.markdown("</div>", unsafe_allow_html=True)
 
 
 def _rng(lbl, custom_d=None):
@@ -1015,6 +1025,7 @@ ps_d, pe_d = _rng(p_sp)
 cs_d, ce_d = _rng(p_sc, p_qdt)
 p_disp = f"[{p_cdt.month}/{p_cdt.day}일]지정누적" if p_sp == ref_custom_opt else str(p_sp)
 c_disp = str(p_sc)
+is_wk_view = ("▪️" in str(p_sc)) or ("▪️" in str(p_sp))
 
 
 def _build_prev_short(curr_lbl, prev_lbl):
@@ -1037,6 +1048,7 @@ def _build_prev_short(curr_lbl, prev_lbl):
 
 
 prev_short_lbl = _build_prev_short(c_disp, p_disp)
+prev_card_prefix = f"주간비교({prev_short_lbl})" if is_wk_view else prev_short_lbl
 bi_prefix = f"{prev_short_lbl} 比"
 
 
@@ -1058,10 +1070,11 @@ f_prev = _flt(df_pc, ps_d, pe_d)
 f_curr = _flt(df_pc, cs_d, ce_d)
 
 st.markdown(
-    "<div style='border-top:1px solid #cbd5e1;padding-top:8px;margin-top:8px;margin-bottom:6px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;'>"
-    "<span style='font-size:15px;font-weight:900;color:#0f172a;'>🛋️ 8대 품목 및 하위카테고리</span>"
-    f"<span style='color:#1e3a8a;font-size:12.5px;font-weight:800;'>/ 조회: {cs_d} ~ {ce_d}</span>"
-    f"<span style='color:#065f46;font-size:12.5px;font-weight:800;'>/ {bi_prefix} ({ps_d} ~ {pe_d})</span></div>",
+    "<div class='section-card' style='background:#f8fafc;border:1.5px solid #cbd5e1;padding:10px 16px;'>"
+    "<div style='display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;'>"
+    "<span style='font-size:16px;font-weight:900;color:#0f172a;'>🛋️ 8대 품목 및 하위카테고리</span>"
+    f"<span style='color:#1e3a8a;font-size:13.5px;font-weight:900;'>/ 조회: {cs_d} ~ {ce_d}</span>"
+    f"<span style='color:#065f46;font-size:13.5px;font-weight:900;'>/ {bi_prefix} ({ps_d} ~ {pe_d})</span></div>",
     unsafe_allow_html=True
 )
 
@@ -1072,7 +1085,6 @@ def _select_cat1(c1_val):
     st.session_state['p_drill_c3'] = '전체'
 
 
-# 버튼 순서: [전체 8대 품목], [수납], [붙박이장], [침실침대], [매트리스] / [소파], [주방], [학생방], [서재], [기타]
 top_row_buttons = [
     ('🏠 전체 8대 품목', '🏠 전체 8대 품목'),
     ('수납', '수납'),
@@ -1174,7 +1186,9 @@ if dc1 != '🏠 전체 8대 품목':
             st.button("🏠 전체", on_click=lambda: st.session_state.update({'p_drill_c1': '🏠 전체 8대 품목', 'p_drill_c2': '전체', 'p_drill_c3': '전체'}), use_container_width=True, type="primary")
 
     path_txt = f"전체 8대 품목 > {dc1}" + (f" > {dc2}" if dc2 != '전체' else "") + (f" > {dc3}" if dc3 != '전체' else "")
-    st.markdown(f"<div style='font-size:12.5px;font-weight:800;color:#334155;margin:2px 0 6px 2px;'>📂 정렬 경로: <span style='color:#0f172a;'>{path_txt}</span></div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='font-size:13px;font-weight:900;color:#334155;margin:4px 0 2px 2px;'>📂 정렬 경로: <span style='color:#0f172a;'>{path_txt}</span></div>", unsafe_allow_html=True)
+
+st.markdown("</div>", unsafe_allow_html=True)
 
 
 def _slc_prod(df_x):
@@ -1226,14 +1240,14 @@ def _ag_prod(df_g):
 ap, ac = _ag_prod(sp_df), _ag_prod(sc_df)
 
 
-def _diff_only_str(a, b):
-    d = a - b
+def _amt_compare_badge(cur_v, prev_v):
+    d = cur_v - prev_v
     if abs(d) < 0.05:
-        return "比 -", "#e2e8f0"
-    pct_s = f" ({d/abs(b)*100:+.0f}%)" if b > 0 else ""
+        return "조회 기준 比 계약액 - (동일)", "#e2e8f0", "#334155"
+    pct_s = f" ({d/abs(prev_v)*100:+.0f}%)" if abs(prev_v) > 0 else ""
     if d > 0:
-        return f"比 +{d:,.0f}{pct_s} ▲", "#fca5a5"
-    return f"比 {d:,.0f}{pct_s} ▼", "#93c5fd"
+        return f"조회 기준 比 계약액 +{d:,.0f}{pct_s} ▲ 증가", "#fca5a5", "#dc2626"
+    return f"조회 기준 比 계약액 {d:,.0f}{pct_s} ▼ 감소", "#93c5fd", "#2563eb"
 
 
 def _cmp_str(a, b):
@@ -1342,41 +1356,50 @@ on_ppct = (on_pv / prev_view_v * 100.0) if prev_view_v > 0 else 0.0
 
 base_view_loc = "영업3부 전체 8대 품목 총합" if dc1 == '🏠 전체 8대 품목' else f"{target_title} · {dc1}" + (f" > {dc2}" if dc2 != '전체' else "") + (f" > {dc3}" if dc3 != '전체' else "") + " 총합"
 view_loc = f"{base_view_loc} (보조책상제외 실구분 자녀방세트수량)" if dc1 == '학생방' else base_view_loc
-v_diff_s, v_diff_c = _diff_only_str(cur_view_v, prev_view_v)
-on_diff_s, on_diff_c = _diff_only_str(on_v, on_pv)
 
-st.markdown(
-    f"<div style='background:#0f172a;color:white;padding:11px 16px;border-radius:8px;margin:8px 0 6px 0;line-height:1.55;'>"
-    f"<div style='font-size:14.5px;font-weight:900;'>📦 {view_loc}({mode_kr}): "
-    f"<span style='color:#fde047;font-size:16px;'>{cur_view_v:,.0f}</span> "
-    f"<span style='color:#93c5fd;font-size:13.5px;'>({cur_view_q:,.0f}개 · 객단가 {cur_view_u:,.0f}만)</span>"
-    f" &nbsp;<span style='color:#7dd3fc;font-size:13.5px;font-weight:900;'>| ON {mode_kr}: {on_v:,.0f} (비중 {on_pct:.1f}% · {on_q:,.0f}개)</span>"
-    f" &nbsp;<span style='color:#f8fafc;font-weight:900;'>/</span>&nbsp; <b style='color:#fde68a;'>{prev_short_lbl}</b> "
-    f"<span style='color:#f8fafc;font-weight:900;'>{prev_view_v:,.0f} ({prev_view_q:,.0f}개 · 객단가 {prev_view_u:,.0f}만)</span>"
-    f" &nbsp;<span style='color:#f8fafc;font-weight:900;'>/</span>&nbsp; <span style='color:{v_diff_c};font-weight:900;'>{v_diff_s}</span></div></div>",
-    unsafe_allow_html=True
-)
+tot_diff_lbl, tot_diff_dark_c, tot_diff_light_c = _amt_compare_badge(cur_view_v, prev_view_v)
+on_diff_lbl, on_diff_dark_c, on_diff_light_c = _amt_compare_badge(on_v, on_pv)
+
+box_left, box_right = st.columns([5.6, 6.4])
+with box_left:
+    st.markdown(
+        f"<div class='summary-box-curr'>"
+        f"<div class='sum-main-line'>📦 {view_loc}({mode_kr}): "
+        f"<span style='color:#fde047;font-size:18px;'>{cur_view_v:,.0f}</span> "
+        f"<span style='color:#93c5fd;font-size:14.5px;'>({cur_view_q:,.0f}개 · 객단가 {cur_view_u:,.0f}만)</span></div>"
+        f"<div class='sum-sub-line' style='color:#7dd3fc;'>"
+        f"└ ON {mode_kr}: <b>{on_v:,.0f}</b> (비중 {on_pct:.1f}% · {on_q:,.0f}개)"
+        f"</div></div>",
+        unsafe_allow_html=True
+    )
+with box_right:
+    st.markdown(
+        f"<div class='summary-box-prev'>"
+        f"<div class='sum-main-line' style='color:#0f172a;'>"
+        f"⬅️ {prev_card_prefix} <b>{prev_view_v:,.0f}</b> ({prev_view_q:,.0f}개 · 객단가 {prev_view_u:,.0f}만) "
+        f"/ <span style='color:{tot_diff_light_c};font-weight:900;'>{tot_diff_lbl}</span></div>"
+        f"<div class='sum-sub-line' style='color:#1e3a8a;'>"
+        f"┗ {prev_card_prefix} ON {mode_kr}: <b>{on_pv:,.0f}</b> (비중 {on_ppct:.1f}% · {on_pq:,.0f}개) "
+        f"/ <span style='color:{on_diff_light_c};font-weight:900;'>{on_diff_lbl}</span>"
+        f"</div></div>",
+        unsafe_allow_html=True
+    )
 
 if dc1 == '학생방':
     cr_desk_c = float(f_curr[f_curr['is_child_room_no_aux_desk'].astype(bool)]['raw_sq'].sum()) if not f_curr.empty else 0.0
     cr_desk_p = float(f_prev[f_prev['is_child_room_no_aux_desk'].astype(bool)]['raw_sq'].sum()) if not f_prev.empty else 0.0
-    cr_diff_s, cr_diff_c = _diff_only_str(cr_desk_c, cr_desk_p)
+    cr_d = cr_desk_c - cr_desk_p
+    cr_pct_s = f" ({cr_d/abs(cr_desk_p)*100:+.0f}%)" if cr_desk_p > 0 else ""
+    cr_diff_txt = f"比 +{cr_d:,.0f}{cr_pct_s} ▲" if cr_d > 0.05 else (f"比 {cr_d:,.0f}{cr_pct_s} ▼" if cr_d < -0.05 else "比 -")
+    cr_diff_col = "#dc2626" if cr_d > 0.05 else ("#2563eb" if cr_d < -0.05 else "#475569")
     st.markdown(
-        f"<div style='background:#f1f5f9;color:#0f172a;padding:7px 14px;border-radius:7px;margin:0 0 6px 0;border-left:5px solid #334155;font-size:13.5px;font-weight:900;'>"
-        f"학생방책상세트수량: <span style='color:#1d4ed8;font-size:15px;'>{cr_desk_c:,.0f}개</span> "
-        f"<span style='color:#475569;font-size:12.5px;'>({bi_prefix} {cr_desk_p:,.0f}개 · {cr_diff_s})</span></div>",
+        f"<div class='section-card' style='background:#f1f5f9;border:1.5px solid #94a3b8;border-left:6px solid #1e293b;padding:10px 16px;'>"
+        f"<span style='font-size:15.5px;font-weight:900;color:#0f172a;'>학생방책상세트수량: "
+        f"<span style='color:#1d4ed8;font-size:17.5px;'>{cr_desk_c:,.0f}개</span></span> "
+        f"<span style='color:#334155;font-size:13.5px;font-weight:900;'>({bi_prefix} {cr_desk_p:,.0f}개 · "
+        f"<span style='color:{cr_diff_col};'>{cr_diff_txt}</span>)</span></div>",
         unsafe_allow_html=True
     )
-
-on_compare_bar_html = (
-    f"<div style='background:#1e3a8a;color:#ffffff;padding:8px 16px;border-radius:8px;margin:0 0 8px 0;border-left:5px solid #38bdf8;font-size:13.5px;font-weight:900;line-height:1.45;'>"
-    f"<span style='color:#bae6fd;font-size:14px;font-weight:900;'>{prev_short_lbl} ON {mode_kr}: {on_pv:,.0f} (비중 {on_ppct:.1f}% · {on_pq:,.0f}개)</span>"
-    f" &nbsp;/&nbsp; "
-    f"<span style='color:{on_diff_c};font-size:14.5px;font-weight:900;'>{on_diff_s}</span></div>"
-)
-
-if dc1 != '학생방':
-    st.markdown(on_compare_bar_html, unsafe_allow_html=True)
 
 if dc1 == '소파':
     sf_c = f_curr[f_curr['cat1'] == '소파'].copy() if not f_curr.empty else _empty_prod_df()
@@ -1394,7 +1417,7 @@ if dc1 == '소파':
     recl_sf_ppct = (recl_sf_pv / sf_ptot_v * 100.0) if sf_ptot_v > 0 else 0.0
 
     st.markdown(
-        f"<div style='background:#eef2ff;color:#0f172a;padding:7px 14px;border-radius:7px;margin:0 0 8px 0;font-size:13.5px;font-weight:800;'>"
+        f"<div class='section-card' style='background:#eef2ff;border:1.5px solid #a5b4fc;border-left:6px solid #4f46e5;color:#0f172a;font-size:14.5px;font-weight:900;'>"
         f"🛋️ 하위구분 정렬 — 일반소파 <b>{norm_sf_v:,.0f} ({norm_sf_pct:.1f}%)</b> / {bi_prefix} {norm_sf_ppct:.1f}% · "
         f"리클라이너 <b>{recl_sf_v:,.0f} ({recl_sf_pct:.1f}%)</b> / {bi_prefix} {recl_sf_ppct:.1f}%</div>",
         unsafe_allow_html=True
@@ -1403,7 +1426,6 @@ if dc1 == '소파':
 if dc1 in ['수납', '붙박이장']:
     st_c_base = f_curr[f_curr['cat1'] == '수납'].copy() if not f_curr.empty else _empty_prod_df()
     st_p_base = f_prev[f_prev['cat1'] == '수납'].copy() if not f_prev.empty else _empty_prod_df()
-    st_tot_v = float(st_c_base['val_k'].sum()) if not st_c_base.empty else 0.0
 
     def _sg_metrics(df_s, sg_key):
         if df_s.empty:
@@ -1422,12 +1444,12 @@ if dc1 in ['수납', '붙박이장']:
     p_dq, p_dv = _sg_metrics(st_p_base, '드레스룸')
 
     st.markdown(
-        f"<div style='background:#fef3c7;color:#0f172a;padding:8px 14px;border-radius:8px;margin:0 0 6px 0;border-left:5px solid #d97706;font-size:13px;font-weight:900;line-height:1.55;'>"
-        f"📦 수납 세부 구분(수량·계약액 분리) — "
-        f"<b>붙박이장</b>: <span style='color:#1d4ed8;'>{c_bq:,.0f}개</span> / <b>{c_bv:,.0f}</b> ({bi_prefix} {p_bq:,.0f}개/{p_bv:,.0f}) &nbsp;|&nbsp; "
-        f"<b>옷장</b>: <span style='color:#1d4ed8;'>{c_wq:,.0f}개</span> / <b>{c_wv:,.0f}</b> ({bi_prefix} {p_wq:,.0f}개/{p_wv:,.0f}) &nbsp;|&nbsp; "
-        f"<b>빌트인(멀티수납)</b>: <span style='color:#1d4ed8;'>{c_iq:,.0f}개</span> / <b>{c_iv:,.0f}</b> ({bi_prefix} {p_iq:,.0f}개/{p_iv:,.0f}) &nbsp;|&nbsp; "
-        f"<b>드레스룸</b>: <span style='color:#1d4ed8;'>{c_dq:,.0f}개</span> / <b>{c_dv:,.0f}</b> ({bi_prefix} {p_dq:,.0f}개/{p_dv:,.0f})"
+        f"<div class='section-card' style='background:#fef3c7;border:1.5px solid #fcd34d;border-left:6px solid #d97706;color:#0f172a;font-size:14.5px;font-weight:900;line-height:1.6;'>"
+        f"📦 수납 세부 구분(수량·계약액 분리)<br>"
+        f"• <b>붙박이장</b>: <span style='color:#1d4ed8;'>{c_bq:,.0f}개</span> / <b>{c_bv:,.0f}</b> ({bi_prefix} {p_bq:,.0f}개/{p_bv:,.0f}) &nbsp;|&nbsp; "
+        f"• <b>옷장</b>: <span style='color:#1d4ed8;'>{c_wq:,.0f}개</span> / <b>{c_wv:,.0f}</b> ({bi_prefix} {p_wq:,.0f}개/{p_wv:,.0f})<br>"
+        f"• <b>빌트인(멀티수납)</b>: <span style='color:#1d4ed8;'>{c_iq:,.0f}개</span> / <b>{c_iv:,.0f}</b> ({bi_prefix} {p_iq:,.0f}개/{p_iv:,.0f}) &nbsp;|&nbsp; "
+        f"• <b>드레스룸</b>: <span style='color:#1d4ed8;'>{c_dq:,.0f}개</span> / <b>{c_dv:,.0f}</b> ({bi_prefix} {p_dq:,.0f}개/{p_dv:,.0f})"
         f"</div>",
         unsafe_allow_html=True
     )
@@ -1438,43 +1460,52 @@ if dc1 in ['수납', '붙박이장']:
         b_tot_v = float(b_curr['val_k'].sum()) if not b_curr.empty else 0.0
         bp_tot_v = float(b_prev['val_k'].sum()) if not b_prev.empty else 0.0
 
-        def _order_group_amt(df_b, grp_kind):
+        def _exclusive_closet_group_amt(df_b):
+            """
+            붙박이장 내 시그니처 / 베이직 / 밀란 계약액을 중복 없이 구분 산출:
+            - 오더 내에 시그니처 모델이 있으면 '시그니처' 우선
+            - 아니면 베이직 모델이 있으면 '베이직'
+            - 아니면 밀란(옷장/수납) 모델이 있으면 '밀란'
+            - 그 외는 '기타'
+            """
             if df_b.empty:
-                return 0.0
-            target_ords = set()
-            has_bd = df_b['mdiv_raw'].str.contains('붙박이장|도어', na=False) | df_b['igrp_raw'].str.contains('도어|SRD', na=False)
+                return {'SIG': 0.0, 'BASIC': 0.0, 'MILAN': 0.0, 'OTHER': 0.0}
+            ord_grp = {}
             for ok, g in df_b.groupby('order_key'):
-                g_bd = has_bd.loc[g.index].any()
-                if grp_kind == 'SIG':
-                    if g['is_sig_grp'].astype(bool).any() and g_bd:
-                        target_ords.add(ok)
-                elif grp_kind == 'BASIC':
-                    if g['is_basic_grp'].astype(bool).any() and g_bd:
-                        target_ords.add(ok)
-                elif grp_kind == 'MILAN':
-                    if g['is_milan_wardrobe'].astype(bool).any() and g_bd:
-                        target_ords.add(ok)
-            return float(df_b[df_b['order_key'].isin(target_ords)]['val_k'].sum())
+                if g['is_sig_grp'].astype(bool).any():
+                    ord_grp[ok] = 'SIG'
+                elif g['is_basic_grp'].astype(bool).any():
+                    ord_grp[ok] = 'BASIC'
+                elif g['is_milan_wardrobe'].astype(bool).any():
+                    ord_grp[ok] = 'MILAN'
+                else:
+                    ord_grp[ok] = 'OTHER'
+            tmp = df_b.copy()
+            tmp['_ogrp'] = tmp['order_key'].map(ord_grp).fillna('OTHER')
+            s_map = tmp.groupby('_ogrp')['val_k'].sum().to_dict()
+            return {
+                'SIG': float(s_map.get('SIG', 0.0)),
+                'BASIC': float(s_map.get('BASIC', 0.0)),
+                'MILAN': float(s_map.get('MILAN', 0.0)),
+                'OTHER': float(s_map.get('OTHER', 0.0)),
+            }
 
-        sig_ord_v = _order_group_amt(b_curr, 'SIG')
-        sig_ord_pct = (sig_ord_v / b_tot_v * 100.0) if b_tot_v > 0 else 0.0
-        sig_p_ord_v = _order_group_amt(b_prev, 'SIG')
-        sig_p_ord_pct = (sig_p_ord_v / bp_tot_v * 100.0) if bp_tot_v > 0 else 0.0
+        cg = _exclusive_closet_group_amt(b_curr)
+        pg = _exclusive_closet_group_amt(b_prev)
 
-        bas_v = _order_group_amt(b_curr, 'BASIC')
-        sg_v = sig_ord_v
-        ml_v = _order_group_amt(b_curr, 'MILAN')
-
-        bas_pct = (bas_v / b_tot_v * 100.0) if b_tot_v > 0 else 0.0
+        sg_v, bas_v, ml_v = cg['SIG'], cg['BASIC'], cg['MILAN']
         sg_pct = (sg_v / b_tot_v * 100.0) if b_tot_v > 0 else 0.0
+        bas_pct = (bas_v / b_tot_v * 100.0) if b_tot_v > 0 else 0.0
         ml_pct = (ml_v / b_tot_v * 100.0) if b_tot_v > 0 else 0.0
+        sg_p_pct = (pg['SIG'] / bp_tot_v * 100.0) if bp_tot_v > 0 else 0.0
 
         st.markdown(
-            f"<div style='background:#e0f2fe;color:#0f172a;padding:8px 14px;border-radius:8px;margin:0 0 8px 0;border-left:5px solid #0284c7;font-size:13px;font-weight:900;line-height:1.5;'>"
-            f"🗄️ 시그니처 붙박이장(도어포함) 오더 비중: "
-            f"<span style='color:#1d4ed8;font-size:14.5px;'>{sig_ord_pct:.1f}%</span> "
-            f"<span style='color:#334155;'>({sig_ord_v:,.0f} / 전체 {b_tot_v:,.0f} / {bi_prefix} {sig_p_ord_pct:.1f}%)</span>"
-            f" &nbsp;|&nbsp; 베이직 <b>{bas_v:,.0f} ({bas_pct:.1f}%)</b> · 시그니처 <b>{sg_v:,.0f} ({sg_pct:.1f}%)</b> · 밀란옷장 <b>{ml_v:,.0f} ({ml_pct:.1f}%)</b></div>",
+            f"<div class='section-card' style='background:#e0f2fe;border:1.5px solid #7dd3fc;border-left:6px solid #0284c7;color:#0f172a;font-size:14.5px;font-weight:900;line-height:1.6;'>"
+            f"🗄️ 붙박이장 내 시그니처 · 베이직 · 밀란 계약액 및 비중(중복 제외)<br>"
+            f"• <b>시그니처(도어포함)</b>: <span style='color:#1d4ed8;font-size:16px;'>{sg_v:,.0f}</span> (<b>{sg_pct:.1f}%</b> · 전체 {b_tot_v:,.0f} / {bi_prefix} {sg_p_pct:.1f}%) &nbsp;|&nbsp; "
+            f"• <b>베이직(도어포함)</b>: <span style='color:#0f172a;font-size:16px;'>{bas_v:,.0f}</span> (<b>{bas_pct:.1f}%</b>) &nbsp;|&nbsp; "
+            f"• <b>밀란</b>: <span style='color:#0f172a;font-size:16px;'>{ml_v:,.0f}</span> (<b>{ml_pct:.1f}%</b>)"
+            f"</div>",
             unsafe_allow_html=True
         )
 
@@ -1501,16 +1532,303 @@ if dc1 == '매트리스':
     c_combo_pct, c_matched_q, c_tot_b_q = _calc_combo_rate(f_curr)
     p_combo_pct, _, _ = _calc_combo_rate(f_prev)
     st.markdown(
-        f"<div style='background:#dcfce7;color:#0f172a;padding:8px 14px;border-radius:8px;margin:0 0 8px 0;border-left:5px solid #16a34a;font-size:13.5px;font-weight:900;'>"
+        f"<div class='section-card' style='background:#dcfce7;border:1.5px solid #86efac;border-left:6px solid #16a34a;color:#0f172a;font-size:14.5px;font-weight:900;'>"
         f"포시즌 5·6·7 합산: <span style='color:#15803d;'>{fs567_v:,.0f} ({fs567_q:,.0f}개)</span> / "
-        f"침실침대(Q↑) + 매트리스(Q↑) 동시 구매율: <span style='color:#15803d;font-size:14.5px;'>{c_combo_pct:.1f}%</span> "
+        f"침실침대(Q↑) + 매트리스(Q↑) 동시 구매율: <span style='color:#15803d;font-size:16px;'>{c_combo_pct:.1f}%</span> "
         f"<span style='color:#334155;'>(침대 Q↑ {c_tot_b_q:,.0f}개 중 매트 Q↑ 동반 {c_matched_q:,.0f}개 / {bi_prefix} {p_combo_pct:.1f}%)</span></div>",
         unsafe_allow_html=True
     )
 
-if dc1 == '학생방':
-    st.markdown(on_compare_bar_html, unsafe_allow_html=True)
 
+def _render_standard_chart_and_table():
+    def _diff_txt_and_color(a, b):
+        d = a - b
+        if abs(d) < 0.05:
+            return "比 -", "#475569"
+        pct_s = f" ({d/abs(b)*100:+.0f}%)" if b > 0 else ""
+        if d > 0:
+            return f"比 +{d:,.0f}{pct_s} ▲", "#dc2626"
+        return f"比 {d:,.0f}{pct_s} ▼", "#2563eb"
+
+    if not dp_tbl.empty and (dp_tbl['cv'].sum() != 0 or dp_tbl['pv'].sum() != 0):
+        plot_p = dp_tbl[~dp_tbl['is_sum_row']].head(10).copy()
+        if plot_p.empty:
+            plot_p = dp_tbl.head(10).copy()
+
+        mx_v = max(plot_p['pv'].max(), plot_p['cv'].max(), 1.0)
+        mn_v = min(plot_p['pv'].min(), plot_p['cv'].min(), 0.0)
+
+        curr_hovers, curr_annots = [], []
+        for _, pr_row in plot_p.iterrows():
+            dt_str, dt_col = _diff_txt_and_color(pr_row['cv'], pr_row['pv'])
+            q_str = "-" if pr_row['amt_only'] else f"{pr_row['cq']:,.0f}개"
+            pq_str = "-" if pr_row['amt_only'] else f"{pr_row['pq']:,.0f}개"
+            u_str = "-" if pr_row['amt_only'] else f"{pr_row['cu']:,.0f}만"
+            curr_hovers.append(
+                f"<b>{pr_row['item']}</b><br>"
+                f"조회({c_disp}): <b>{pr_row['cv']:,.0f}</b> ({pr_row['csh']:.1f}% · {q_str} · 객단가 {u_str})<br>"
+                f"{prev_short_lbl} ({p_disp}): <b>{pr_row['pv']:,.0f}</b> ({pr_row['psh']:.1f}% · {pq_str})<br>"
+                f"<span style='color:{dt_col};'><b>{dt_str}</b></span>"
+            )
+            curr_annots.append((dt_str, dt_col))
+
+        share_note = " ( %는 각 전체 상품에서의 비중을 뜻함)"
+
+        if dc1 == '🏠 전체 8대 품목':
+            fig_p = go.Figure()
+            fig_p.add_trace(go.Bar(
+                name=f"{prev_short_lbl} ({p_disp})",
+                x=[f"<b>{x}</b>" for x in plot_p['item']],
+                y=plot_p['pv'],
+                marker_color='#94a3b8',
+                text=[f"<b>{v:,.0f}</b><br>{sh:.1f}%·{'-' if ao else f'{q:,.0f}개'}" if v != 0 else "" for v, sh, q, ao in zip(plot_p['pv'], plot_p['psh'], plot_p['pq'], plot_p['amt_only'])],
+                textposition='outside', cliponaxis=False,
+                textfont=dict(size=12.5, color='#1e293b'),
+                hoverinfo='skip'
+            ))
+            fig_p.add_trace(go.Bar(
+                name=f"조회 ({c_disp})",
+                x=[f"<b>{x}</b>" for x in plot_p['item']],
+                y=plot_p['cv'],
+                marker_color='#2563eb',
+                text=[f"<b>{v:,.0f}</b><br>{sh:.1f}%·{'-' if ao else f'{q:,.0f}개'}" if v != 0 else "0개" for v, sh, q, ao in zip(plot_p['cv'], plot_p['csh'], plot_p['cq'], plot_p['amt_only'])],
+                textposition='outside', cliponaxis=False,
+                textfont=dict(size=13, color='#0f172a'),
+                hovertext=curr_hovers,
+                hovertemplate="%{hovertext}<extra></extra>"
+            ))
+            for idx_x, x_lbl in enumerate(plot_p['item']):
+                dt_s, dt_c = curr_annots[idx_x]
+                top_y = max(float(plot_p['pv'].iloc[idx_x]), float(plot_p['cv'].iloc[idx_x]), 0.0)
+                fig_p.add_annotation(
+                    x=f"<b>{x_lbl}</b>",
+                    y=top_y + mx_v * 0.14,
+                    text=f"<span style='color:{dt_c};font-size:12px;font-weight:900;'>{dt_s}</span>",
+                    showarrow=False, yshift=6
+                )
+            fig_p.update_layout(
+                title=dict(text=f"<b>{mode_kr} 8대 품목 비교 — {target_title} ({sh_lbl}){share_note}</b>", font=dict(size=16, color='#0f172a')),
+                barmode='group', bargap=0.22, bargroupgap=0.08,
+                height=530,
+                margin=dict(l=25, r=25, t=95, b=45),
+                plot_bgcolor='white',
+                hoverlabel=dict(font=dict(size=14, family='Noto Sans KR'), bgcolor='#ffffff', bordercolor='#1e293b'),
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(size=12.5)),
+                xaxis=dict(tickfont=dict(size=13.5, color='#0f172a'), showgrid=False),
+                yaxis=dict(range=[mn_v * 1.2 if mn_v < 0 else 0, mx_v * 1.48], gridcolor='#f1f5f9', tickfont=dict(size=12))
+            )
+        else:
+            plot_h = plot_p.iloc[::-1]
+            h_hovers = []
+            for _, pr_row in plot_h.iterrows():
+                dt_str, dt_col = _diff_txt_and_color(pr_row['cv'], pr_row['pv'])
+                q_str = "-" if pr_row['amt_only'] else f"{pr_row['cq']:,.0f}개"
+                pq_str = "-" if pr_row['amt_only'] else f"{pr_row['pq']:,.0f}개"
+                u_str = "-" if pr_row['amt_only'] else f"{pr_row['cu']:,.0f}만"
+                h_hovers.append(
+                    f"<b>{pr_row['item']}</b><br>"
+                    f"조회({c_disp}): <b>{pr_row['cv']:,.0f}</b> ({pr_row['csh']:.1f}% · {q_str} · 객단가 {u_str})<br>"
+                    f"{prev_short_lbl} ({p_disp}): <b>{pr_row['pv']:,.0f}</b> ({pr_row['psh']:.1f}% · {pq_str})<br>"
+                    f"<span style='color:{dt_col};'><b>{dt_str}</b></span>"
+                )
+            fig_p = go.Figure()
+            fig_p.add_trace(go.Bar(
+                name=f"{prev_short_lbl} ({p_disp})",
+                y=[f"<b>{x}</b>" for x in plot_h['item']],
+                x=plot_h['pv'],
+                orientation='h',
+                marker_color='#94a3b8',
+                text=[f"<b>{v:,.0f} ({sh:.1f}%·{'-' if ao else f'{q:,.0f}개'})</b>" if v != 0 else "" for v, sh, q, ao in zip(plot_h['pv'], plot_h['psh'], plot_h['pq'], plot_h['amt_only'])],
+                textposition='outside', cliponaxis=False,
+                textfont=dict(size=12.5, color='#1e293b'),
+                hoverinfo='skip'
+            ))
+            fig_p.add_trace(go.Bar(
+                name=f"조회 ({c_disp})",
+                y=[f"<b>{x}</b>" for x in plot_h['item']],
+                x=plot_h['cv'],
+                orientation='h',
+                marker_color='#2563eb',
+                text=[
+                    f"<b>{v:,.0f} ({sh:.1f}%·{'-' if ao else f'{q:,.0f}개'})</b> <span style='color:{_diff_txt_and_color(v, pv_x)[1]};'>[{_diff_txt_and_color(v, pv_x)[0]}]</span>" if v != 0 else "0개"
+                    for v, pv_x, sh, q, ao in zip(plot_h['cv'], plot_h['pv'], plot_h['csh'], plot_h['cq'], plot_h['amt_only'])
+                ],
+                textposition='outside', cliponaxis=False,
+                textfont=dict(size=13, color='#0f172a'),
+                hovertext=h_hovers,
+                hovertemplate="%{hovertext}<extra></extra>"
+            ))
+            fig_p.update_layout(
+                title=dict(text=f"<b>{mode_kr} 비교 — {target_title} ({sh_lbl}){share_note}</b>", font=dict(size=16, color='#0f172a')),
+                barmode='group', bargap=0.22, bargroupgap=0.08,
+                height=max(420, 120 + len(plot_h) * 48),
+                margin=dict(l=15, r=285, t=54, b=28),
+                plot_bgcolor='white',
+                hoverlabel=dict(font=dict(size=14, family='Noto Sans KR'), bgcolor='#ffffff', bordercolor='#1e293b'),
+                legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1, font=dict(size=12.5)),
+                xaxis=dict(range=[mn_v * 1.2 if mn_v < 0 else 0, mx_v * 1.72], gridcolor='#f1f5f9', tickfont=dict(size=12)),
+                yaxis=dict(tickfont=dict(size=13.5, color='#0f172a'))
+            )
+
+        st.plotly_chart(fig_p, use_container_width=True)
+
+        st.markdown(f"<div style='font-size:18px;font-weight:900;color:#0f172a;margin:8px 0 4px 0;'>📋 {mode_kr} 상세 비교표 — {target_title} ({sh_lbl})</div>", unsafe_allow_html=True)
+
+        def _dfm_p(a, b):
+            d = a - b
+            if abs(d) < 0.05:
+                return "<span class='wow-same'>比 -</span>"
+            pct_s = f" ({d/abs(b)*100:+.0f}%)" if b > 0 else ""
+            if d > 0:
+                return f"<span style='color:#dc2626;font-weight:900;'>比 +{d:,.0f}{pct_s} <span style='color:#dc2626;'>▲</span></span>"
+            return f"<span style='color:#2563eb;font-weight:900;'>比 {d:,.0f}{pct_s} <span style='color:#2563eb;'>▼</span></span>"
+
+        th = [
+            "<div class='vdt-table-container' style='max-height:58vh;'><table class='wow-table'><thead>",
+            f"<tr style='background:#0f172a;color:white;'><th rowspan='2' style='width:22%;border-right:2px solid #94a3b8;'>품목 / 모델<br><span style='font-size:11.5px;color:#fde047;'>({sh_lbl})</span></th>",
+            f"<th colspan='3' style='background:#475569;border-right:2px solid #94a3b8;'>⬅️ {prev_short_lbl} ({p_disp})</th>",
+            f"<th colspan='3' style='background:#1e3a8a;border-right:2px solid #94a3b8;'>➡️ 조회 ({c_disp})</th>",
+            "<th colspan='3' style='background:#334155;'>📊 비교 및 객단가</th></tr>",
+            "<tr>",
+            "<th class='sub-th'>수량</th><th class='sub-th'>금액</th><th class='sub-th' style='border-right:2px solid #94a3b8;'>비중</th>",
+            "<th class='sub-th'>수량</th><th class='sub-th'>금액</th><th class='sub-th' style='border-right:2px solid #94a3b8;'>비중</th>",
+            "<th class='sub-th'>비교기준 比</th><th class='sub-th'>수량 比</th><th class='sub-th'>객단가</th>",
+            "</tr></thead><tbody>"
+        ]
+        for _, r in dp_tbl.iterrows():
+            is_sr = bool(r.get('is_sum_row', False))
+            tr_bg = "background:#fef9c3;border-top:2px solid #ca8a04;" if is_sr else ""
+            pq_s = "-" if r['amt_only'] else f"<b>{r['pq']:,.0f}개</b>"
+            cq_s = "-" if r['amt_only'] else f"<span style='color:#1d4ed8;font-weight:900;font-size:13.5px;'>{r['cq']:,.0f}개</span>"
+            q_diff = r['cq'] - r['pq']
+            qdiff_s = "-" if r['amt_only'] else (f"<span style='color:#dc2626;'>{q_diff:+,.0f}개 ▲</span>" if q_diff > 0.05 else (f"<span style='color:#2563eb;'>{q_diff:+,.0f}개 ▼</span>" if q_diff < -0.05 else "-"))
+            u_s = "-" if r['amt_only'] else f"<b style='color:#0f172a;font-size:13.5px;'>{r['cu']:,.0f}만</b>"
+            th.append(
+                f"<tr style='{tr_bg}'>"
+                f"<td style='text-align:left;padding:5px 8px;font-weight:900;color:#0f172a;border-right:2px solid #94a3b8;'>{r['item']}</td>"
+                f"<td class='sub-td' style='text-align:center;'>{pq_s}</td>"
+                f"<td class='sub-td' style='text-align:right;padding-right:6px;color:#0f172a;font-weight:900;'>{r['pv']:,.0f}</td>"
+                f"<td class='sub-td' style='text-align:center;border-right:2px solid #94a3b8;color:#0f172a;'><b>{r['psh']:.1f}%</b></td>"
+                f"<td style='text-align:center;'>{cq_s}</td>"
+                f"<td style='text-align:right;padding-right:6px;font-weight:900;color:#0f172a;font-size:13.5px;'>{r['cv']:,.0f}</td>"
+                f"<td style='text-align:center;border-right:2px solid #94a3b8;'><span style='color:#dc2626;font-weight:900;font-size:13.5px;'>{r['csh']:.1f}%</span></td>"
+                f"<td style='text-align:center;background:#f8fafc;'>{_dfm_p(r['cv'], r['pv'])}</td>"
+                f"<td style='text-align:center;font-weight:900;'>{qdiff_s}</td>"
+                f"<td style='text-align:center;'>{u_s}</td>"
+                "</tr>"
+            )
+        th.append("</tbody></table></div>")
+        st.markdown("".join(th), unsafe_allow_html=True)
+    else:
+        st.warning("선택하신 조건에 해당하는 상품 계약 실적이 없습니다.")
+
+
+def _build_joy_detail_breakdown(df_sub):
+    """
+    실구분명 == '자녀방' & 책상(~의자, ~보조책상) 기준
+    조이 S2 / 조이A 상품명 세분화 집계 (세트수량 raw_sq, 계약액 val_k, 상위 모델 전체 계약액 대비 비중)
+    """
+    if df_sub is None or df_sub.empty:
+        base_empty = _empty_prod_df()
+        return base_empty, base_empty, 0.0, 0.0, pd.DataFrame(), pd.DataFrame()
+
+    m_jr_desk = (
+        (df_sub['room_raw'].astype(str).str.strip() == '자녀방') &
+        df_sub['igrp_raw'].astype(str).str.contains('책상', na=False) &
+        (~df_sub['igrp_raw'].astype(str).str.contains('의자', na=False)) &
+        (~df_sub['pname_raw'].astype(str).str.contains('보조책상', na=False))
+    )
+    d_jr = df_sub[m_jr_desk].copy()
+    s2_df = d_jr[d_jr['mgrp_raw'].astype(str).str.strip() == '조이 S2'].copy()
+    sa_df = d_jr[d_jr['mgrp_raw'].astype(str).str.strip() == '조이A'].copy()
+
+    s2_tot_v = float(s2_df['val_k'].sum()) if not s2_df.empty else 0.0
+    sa_tot_v = float(sa_df['val_k'].sum()) if not sa_df.empty else 0.0
+
+    def _row_stat(sub_x, label_name, parent_v, is_sub=False):
+        q_val = float(sub_x['raw_sq'].sum()) if not sub_x.empty else 0.0
+        v_val = float(sub_x['val_k'].sum()) if not sub_x.empty else 0.0
+        pct_val = (v_val / parent_v * 100.0) if parent_v > 0 else 0.0
+        return {
+            '구분': label_name,
+            'is_sub': is_sub,
+            '세트수량': q_val,
+            '계약액': v_val,
+            '상위모델_계약액_비중': pct_val
+        }
+
+    # 조이 S2 분류
+    p_s2 = s2_df['pname_raw'].astype(str)
+    s2_motion = s2_df[p_s2.str.contains('모션', na=False)]
+    s2_magic = s2_df[p_s2.str.contains('매직', na=False) & (~p_s2.str.contains(r'LITE|라이트', case=False, na=False))]
+    s2_lite_magic = s2_df[p_s2.str.contains('매직', na=False) & p_s2.str.contains(r'LITE|라이트', case=False, na=False)]
+    s2_func_all = pd.concat([s2_magic, s2_lite_magic], ignore_index=True).drop_duplicates()
+
+    used_s2_idx = set(s2_motion.index) | set(s2_func_all.index)
+    s2_gen_all = s2_df[~s2_df.index.isin(used_s2_idx)]
+    p_gen = s2_gen_all['pname_raw'].astype(str)
+    s2_single = s2_gen_all[p_gen.str.contains('단독', na=False)]
+    s2_straight = s2_gen_all[p_gen.str.contains('일자', na=False)]
+
+    s2_rows = [
+        _row_stat(s2_df, '조이S2 전체', s2_tot_v, is_sub=False),
+        _row_stat(s2_motion, '모션', s2_tot_v, is_sub=False),
+        _row_stat(s2_gen_all, '일반', s2_tot_v, is_sub=False),
+        _row_stat(s2_single, '└ 단독', s2_tot_v, is_sub=True),
+        _row_stat(s2_straight, '└ 일자', s2_tot_v, is_sub=True),
+        _row_stat(s2_func_all, '기능형', s2_tot_v, is_sub=False),
+        _row_stat(s2_magic, '└ 매직', s2_tot_v, is_sub=True),
+        _row_stat(s2_lite_magic, '└ LITE매직', s2_tot_v, is_sub=True),
+    ]
+
+    # 조이A 분류 (모션 vs 일반)
+    p_sa = sa_df['pname_raw'].astype(str)
+    sa_motion = sa_df[p_sa.str.contains('모션', na=False)]
+    sa_gen = sa_df[~sa_df.index.isin(sa_motion.index)]
+
+    sa_rows = [
+        _row_stat(sa_df, '조이A 전체', sa_tot_v, is_sub=False),
+        _row_stat(sa_motion, '모션', sa_tot_v, is_sub=False),
+        _row_stat(sa_gen, '일반', sa_tot_v, is_sub=False),
+    ]
+
+    return s2_df, sa_df, s2_tot_v, sa_tot_v, pd.DataFrame(s2_rows), pd.DataFrame(sa_rows)
+
+
+def _render_joy_sub_table(df_b, title_txt, header_bg):
+    st.markdown(f"<div style='font-size:16px;font-weight:900;color:#0f172a;margin:6px 0 6px 0;'>{title_txt}</div>", unsafe_allow_html=True)
+    if df_b.empty:
+        st.info("해당 조건의 자녀방 조이 책상 실적이 없습니다.")
+        return
+
+    html_parts = [
+        "<div class='vdt-table-container' style='max-height:46vh;'><table class='wow-table'><thead>",
+        f"<tr style='background:{header_bg};color:white;'>"
+        "<th style='width:34%;'>세분화 구분</th>"
+        "<th style='width:20%;'>세트수량</th>"
+        "<th style='width:23%;'>계약액(천원)</th>"
+        "<th style='width:23%;'>상위모델 계약액 비중</th>"
+        "</tr></thead><tbody>"
+    ]
+    for _, r in df_b.iterrows():
+        is_top_tot = str(r['구분']).endswith('전체')
+        is_sub_r = bool(r['is_sub'])
+        row_bg = "background:#fef9c3;border-bottom:2px solid #eab308;" if is_top_tot else ("background:#f8fafc;" if is_sub_r else "background:#ffffff;")
+        name_style = "text-align:left;padding:6px 10px;font-weight:900;color:#0f172a;" + ("padding-left:24px;color:#334155;" if is_sub_r else "")
+        pct_s = "100.0%" if is_top_tot else f"{r['상위모델_계약액_비중']:.1f}%"
+        html_parts.append(
+            f"<tr style='{row_bg}'>"
+            f"<td style='{name_style}'>{r['구분']}</td>"
+            f"<td style='text-align:center;color:#1d4ed8;font-size:14px;'>{r['세트수량']:,.0f}개</td>"
+            f"<td style='text-align:right;padding-right:10px;color:#0f172a;font-size:14px;'>{r['계약액']:,.0f}</td>"
+            f"<td style='text-align:center;color:#b91c1c;font-size:14px;'>{pct_s}</td>"
+            "</tr>"
+        )
+    html_parts.append("</tbody></table></div>")
+    st.markdown("".join(html_parts), unsafe_allow_html=True)
+
+
+if dc1 == '학생방':
     def _calc_coupon_summary(df_sub):
         if df_sub is None or df_sub.empty:
             return 0.0, 0.0, 0.0, {}
@@ -1573,7 +1891,6 @@ if dc1 == '학생방':
     jb_c, s2_c, sa_c, cp_c = _calc_coupon_summary(f_curr)
     jb_p, s2_p, sa_p, cp_p = _calc_coupon_summary(f_prev)
     jb_all, s2_all, sa_all, cp_all = _calc_coupon_summary(df_pc)
-    is_wk_view = ("▪️" in str(p_sc)) or ("▪️" in str(p_sp))
 
     cp_lines = []
     c2_info_c = cp_c.get('조이책상할인', {'cnt': 0, 's2_cnt': 0, 'sa_cnt': 0, 'pct': 0.0})
@@ -1609,9 +1926,9 @@ if dc1 == '학생방':
             )
 
     st.markdown(
-        f"<div style='background:#fef9c3;border:1px solid #facc15;border-left:5px solid #eab308;padding:8px 14px;border-radius:8px;margin:0 0 6px 0;'>"
-        f"<div style='font-size:13px;font-weight:900;color:#854d0e;'>🎟️ 학생방 조이 쿠폰 현황 (조이책상 기준 {jb_c:,.0f}개 [S2 {s2_c:,.0f}·A {sa_c:,.0f}])</div>"
-        f"<div style='font-size:12.5px;color:#0f172a;margin-top:3px;line-height:1.5;'>" + " / ".join(cp_lines) + "</div></div>",
+        f"<div class='section-card' style='background:#fef9c3;border:1.5px solid #facc15;border-left:6px solid #eab308;'>"
+        f"<div style='font-size:15px;font-weight:900;color:#854d0e;'>🎟️ 학생방 조이 쿠폰 현황 (조이책상 기준 {jb_c:,.0f}개 [S2 {s2_c:,.0f}·A {sa_c:,.0f}])</div>"
+        f"<div style='font-size:13.5px;color:#0f172a;margin-top:4px;line-height:1.55;'>" + " / ".join(cp_lines) + "</div></div>",
         unsafe_allow_html=True
     )
 
@@ -1630,9 +1947,9 @@ if dc1 == '학생방':
             return f"<span style='color:#2563eb;font-weight:900;'>(전주 比 {d_v:,.0f}{pct_t} ▼)</span>"
 
         st.markdown(
-            f"<div style='background:#eff6ff;border:1px solid #93c5fd;border-left:5px solid #1d4ed8;padding:8px 14px;border-radius:8px;margin:0 0 8px 0;'>"
-            f"<div style='font-size:13px;font-weight:900;color:#1e3a8a;'>📌 주간 비교 ({w_cn} vs {w_pn} · 전체 기간 누적 조이책상 {jb_all:,.0f}개)</div>"
-            f"<div style='font-size:12.5px;color:#0f172a;margin-top:3px;line-height:1.55;'>"
+            f"<div class='section-card' style='background:#eff6ff;border:1.5px solid #93c5fd;border-left:6px solid #1d4ed8;'>"
+            f"<div style='font-size:15px;font-weight:900;color:#1e3a8a;'>📌 주간 비교 ({w_cn} vs {w_pn} · 전체 기간 누적 조이책상 {jb_all:,.0f}개)</div>"
+            f"<div style='font-size:13.5px;color:#0f172a;margin-top:4px;line-height:1.6;'>"
             f"<b>조이책상(S2+A)</b>: {w_cn} <b>{jb_c:,.0f}개</b> vs {w_pn} <b>{jb_p:,.0f}개</b> {_wk_diff_badge(jb_c, jb_p)} &nbsp;|&nbsp; "
             f"<b>조이 S2</b>: {w_cn} <b>{s2_c:,.0f}개</b> vs {w_pn} <b>{s2_p:,.0f}개</b> {_wk_diff_badge(s2_c, s2_p)} &nbsp;|&nbsp; "
             f"<b>조이A</b>: {w_cn} <b>{sa_c:,.0f}개</b> vs {w_pn} <b>{sa_p:,.0f}개</b> {_wk_diff_badge(sa_c, sa_p)}<br>"
@@ -1643,183 +1960,74 @@ if dc1 == '학생방':
             unsafe_allow_html=True
         )
 
+    tab_std, tab_joy = st.tabs(["📊 학생방 요약 비교표", "🧩 조이S2·조이A 상품명 세분화"])
+    with tab_std:
+        _render_standard_chart_and_table()
+    with tab_joy:
+        s2_df_c, sa_df_c, s2_tv_c, sa_tv_c, s2_tbl_c, sa_tbl_c = _build_joy_detail_breakdown(f_curr)
+        s2_q_c = float(s2_df_c['raw_sq'].sum()) if not s2_df_c.empty else 0.0
+        sa_q_c = float(sa_df_c['raw_sq'].sum()) if not sa_df_c.empty else 0.0
 
-def _diff_txt_and_color(a, b):
-    d = a - b
-    if abs(d) < 0.05:
-        return "比 -", "#475569"
-    pct_s = f" ({d/abs(b)*100:+.0f}%)" if b > 0 else ""
-    if d > 0:
-        return f"比 +{d:,.0f}{pct_s} ▲", "#dc2626"
-    return f"比 {d:,.0f}{pct_s} ▼", "#2563eb"
-
-
-if not dp_tbl.empty and (dp_tbl['cv'].sum() != 0 or dp_tbl['pv'].sum() != 0):
-    plot_p = dp_tbl[~dp_tbl['is_sum_row']].head(10).copy()
-    if plot_p.empty:
-        plot_p = dp_tbl.head(10).copy()
-
-    mx_v = max(plot_p['pv'].max(), plot_p['cv'].max(), 1.0)
-    mn_v = min(plot_p['pv'].min(), plot_p['cv'].min(), 0.0)
-
-    curr_hovers, curr_annots = [], []
-    for _, pr_row in plot_p.iterrows():
-        dt_str, dt_col = _diff_txt_and_color(pr_row['cv'], pr_row['pv'])
-        q_str = "-" if pr_row['amt_only'] else f"{pr_row['cq']:,.0f}개"
-        pq_str = "-" if pr_row['amt_only'] else f"{pr_row['pq']:,.0f}개"
-        u_str = "-" if pr_row['amt_only'] else f"{pr_row['cu']:,.0f}만"
-        curr_hovers.append(
-            f"<b>{pr_row['item']}</b><br>"
-            f"조회({c_disp}): <b>{pr_row['cv']:,.0f}</b> ({pr_row['csh']:.1f}% · {q_str} · 객단가 {u_str})<br>"
-            f"{prev_short_lbl} ({p_disp}): <b>{pr_row['pv']:,.0f}</b> ({pr_row['psh']:.1f}% · {pq_str})<br>"
-            f"<span style='color:{dt_col};'><b>{dt_str}</b></span>"
-        )
-        curr_annots.append((dt_str, dt_col))
-
-    if dc1 == '🏠 전체 8대 품목':
-        fig_p = go.Figure()
-        fig_p.add_trace(go.Bar(
-            name=f"{prev_short_lbl} ({p_disp})",
-            x=[f"<b>{x}</b>" for x in plot_p['item']],
-            y=plot_p['pv'],
-            marker_color='#94a3b8',
-            text=[f"<b>{v:,.0f}</b><br>{sh:.1f}%·{'-' if ao else f'{q:,.0f}개'}" if v != 0 else "" for v, sh, q, ao in zip(plot_p['pv'], plot_p['psh'], plot_p['pq'], plot_p['amt_only'])],
-            textposition='outside', cliponaxis=False,
-            textfont=dict(size=12, color='#1e293b'),
-            hoverinfo='skip'
-        ))
-        fig_p.add_trace(go.Bar(
-            name=f"조회 ({c_disp})",
-            x=[f"<b>{x}</b>" for x in plot_p['item']],
-            y=plot_p['cv'],
-            marker_color='#2563eb',
-            text=[f"<b>{v:,.0f}</b><br>{sh:.1f}%·{'-' if ao else f'{q:,.0f}개'}" if v != 0 else "0개" for v, sh, q, ao in zip(plot_p['cv'], plot_p['csh'], plot_p['cq'], plot_p['amt_only'])],
-            textposition='outside', cliponaxis=False,
-            textfont=dict(size=12.5, color='#0f172a'),
-            hovertext=curr_hovers,
-            hovertemplate="%{hovertext}<extra></extra>"
-        ))
-        for idx_x, x_lbl in enumerate(plot_p['item']):
-            dt_s, dt_c = curr_annots[idx_x]
-            top_y = max(float(plot_p['pv'].iloc[idx_x]), float(plot_p['cv'].iloc[idx_x]), 0.0)
-            fig_p.add_annotation(
-                x=f"<b>{x_lbl}</b>",
-                y=top_y + mx_v * 0.14,
-                text=f"<span style='color:{dt_c};font-size:11.5px;font-weight:900;'>{dt_s}</span>",
-                showarrow=False, yshift=6
+        k1, k2, k3 = st.columns(3)
+        with k1:
+            st.markdown(
+                f"<div class='section-card' style='background:#eff6ff;border:1.5px solid #93c5fd;border-left:6px solid #1d4ed8;'>"
+                f"<div style='font-size:13px;font-weight:900;color:#1e3a8a;'>자녀방 조이S2 책상 (세트수량·계약액)</div>"
+                f"<div style='font-size:18px;font-weight:900;color:#0f172a;margin-top:4px;'>{s2_q_c:,.0f}개 · <span style='color:#1d4ed8;'>{s2_tv_c:,.0f}</span></div></div>",
+                unsafe_allow_html=True
             )
-        fig_p.update_layout(
-            title=dict(text=f"<b>{mode_kr} 8대 품목 비교 — {target_title} ({sh_lbl})</b>", font=dict(size=16, color='#0f172a')),
-            barmode='group', bargap=0.22, bargroupgap=0.08,
-            height=530,
-            margin=dict(l=25, r=25, t=95, b=45),
-            plot_bgcolor='white',
-            hoverlabel=dict(font=dict(size=14, family='Noto Sans KR'), bgcolor='#ffffff', bordercolor='#1e293b'),
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(size=12.5)),
-            xaxis=dict(tickfont=dict(size=13, color='#0f172a'), showgrid=False),
-            yaxis=dict(range=[mn_v * 1.2 if mn_v < 0 else 0, mx_v * 1.48], gridcolor='#f1f5f9', tickfont=dict(size=12))
-        )
-    else:
-        plot_h = plot_p.iloc[::-1]
-        h_hovers = []
-        for _, pr_row in plot_h.iterrows():
-            dt_str, dt_col = _diff_txt_and_color(pr_row['cv'], pr_row['pv'])
-            q_str = "-" if pr_row['amt_only'] else f"{pr_row['cq']:,.0f}개"
-            pq_str = "-" if pr_row['amt_only'] else f"{pr_row['pq']:,.0f}개"
-            u_str = "-" if pr_row['amt_only'] else f"{pr_row['cu']:,.0f}만"
-            h_hovers.append(
-                f"<b>{pr_row['item']}</b><br>"
-                f"조회({c_disp}): <b>{pr_row['cv']:,.0f}</b> ({pr_row['csh']:.1f}% · {q_str} · 객단가 {u_str})<br>"
-                f"{prev_short_lbl} ({p_disp}): <b>{pr_row['pv']:,.0f}</b> ({pr_row['psh']:.1f}% · {pq_str})<br>"
-                f"<span style='color:{dt_col};'><b>{dt_str}</b></span>"
+        with k2:
+            st.markdown(
+                f"<div class='section-card' style='background:#f0fdf4;border:1.5px solid #86efac;border-left:6px solid #16a34a;'>"
+                f"<div style='font-size:13px;font-weight:900;color:#166534;'>자녀방 조이A 책상 (세트수량·계약액)</div>"
+                f"<div style='font-size:18px;font-weight:900;color:#0f172a;margin-top:4px;'>{sa_q_c:,.0f}개 · <span style='color:#15803d;'>{sa_tv_c:,.0f}</span></div></div>",
+                unsafe_allow_html=True
             )
-        fig_p = go.Figure()
-        fig_p.add_trace(go.Bar(
-            name=f"{prev_short_lbl} ({p_disp})",
-            y=[f"<b>{x}</b>" for x in plot_h['item']],
-            x=plot_h['pv'],
-            orientation='h',
-            marker_color='#94a3b8',
-            text=[f"<b>{v:,.0f} ({sh:.1f}%·{'-' if ao else f'{q:,.0f}개'})</b>" if v != 0 else "" for v, sh, q, ao in zip(plot_h['pv'], plot_h['psh'], plot_h['pq'], plot_h['amt_only'])],
-            textposition='outside', cliponaxis=False,
-            textfont=dict(size=12.5, color='#1e293b'),
-            hoverinfo='skip'
-        ))
-        fig_p.add_trace(go.Bar(
-            name=f"조회 ({c_disp})",
-            y=[f"<b>{x}</b>" for x in plot_h['item']],
-            x=plot_h['cv'],
-            orientation='h',
-            marker_color='#2563eb',
-            text=[
-                f"<b>{v:,.0f} ({sh:.1f}%·{'-' if ao else f'{q:,.0f}개'})</b> <span style='color:{_diff_txt_and_color(v, pv_x)[1]};'>[{_diff_txt_and_color(v, pv_x)[0]}]</span>" if v != 0 else "0개"
-                for v, pv_x, sh, q, ao in zip(plot_h['cv'], plot_h['pv'], plot_h['csh'], plot_h['cq'], plot_h['amt_only'])
-            ],
-            textposition='outside', cliponaxis=False,
-            textfont=dict(size=13, color='#0f172a'),
-            hovertext=h_hovers,
-            hovertemplate="%{hovertext}<extra></extra>"
-        ))
-        fig_p.update_layout(
-            title=dict(text=f"<b>{mode_kr} 비교 — {target_title} ({sh_lbl})</b>", font=dict(size=16, color='#0f172a')),
-            barmode='group', bargap=0.22, bargroupgap=0.08,
-            height=max(420, 120 + len(plot_h) * 48),
-            margin=dict(l=15, r=285, t=54, b=28),
-            plot_bgcolor='white',
-            hoverlabel=dict(font=dict(size=14, family='Noto Sans KR'), bgcolor='#ffffff', bordercolor='#1e293b'),
-            legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1, font=dict(size=12.5)),
-            xaxis=dict(range=[mn_v * 1.2 if mn_v < 0 else 0, mx_v * 1.72], gridcolor='#f1f5f9', tickfont=dict(size=12)),
-            yaxis=dict(tickfont=dict(size=13.5, color='#0f172a'))
-        )
+        with k3:
+            st.markdown(
+                f"<div class='section-card' style='background:#fefce8;border:1.5px solid #fde047;border-left:6px solid #ca8a04;'>"
+                f"<div style='font-size:13px;font-weight:900;color:#854d0e;'>비중 산출 기준 안내</div>"
+                f"<div style='font-size:13px;font-weight:900;color:#0f172a;margin-top:4px;'>각 모델 전체 계약액 대비 비중(%)</div></div>",
+                unsafe_allow_html=True
+            )
 
-    st.plotly_chart(fig_p, use_container_width=True)
+        sub_c1, sub_c2 = st.columns(2)
+        with sub_c1:
+            _render_joy_sub_table(s2_tbl_c, "📘 조이S2 세분화 (모션 / 일반[단독·일자] / 기능형[매직·LITE매직])", "#1e3a8a")
+        with sub_c2:
+            _render_joy_sub_table(sa_tbl_c, "📗 조이A 세분화 (모션 / 일반)", "#166534")
 
-    st.markdown(f"<div style='font-size:17px;font-weight:900;color:#0f172a;margin:8px 0 4px 0;'>📋 {mode_kr} 상세 비교표 — {target_title} ({sh_lbl})</div>", unsafe_allow_html=True)
+        # 세분화 계약액 비중 시각화 차트
+        chart_items = []
+        if not s2_tbl_c.empty:
+            for _, r_s2 in s2_tbl_c[~s2_tbl_c['구분'].str.endswith('전체')].iterrows():
+                chart_items.append((f"S2 · {r_s2['구분'].replace('└ ', '')}", float(r_s2['상위모델_계약액_비중']), float(r_s2['계약액']), '#2563eb'))
+        if not sa_tbl_c.empty:
+            for _, r_sa in sa_tbl_c[~sa_tbl_c['구분'].str.endswith('전체')].iterrows():
+                chart_items.append((f"A · {r_sa['구분'].replace('└ ', '')}", float(r_sa['상위모델_계약액_비중']), float(r_sa['계약액']), '#16a34a'))
 
-    def _dfm_p(a, b):
-        d = a - b
-        if abs(d) < 0.05:
-            return "<span class='wow-same'>比 -</span>"
-        pct_s = f" ({d/abs(b)*100:+.0f}%)" if b > 0 else ""
-        if d > 0:
-            return f"<span style='color:#dc2626;font-weight:900;'>比 +{d:,.0f}{pct_s} <span style='color:#dc2626;'>▲</span></span>"
-        return f"<span style='color:#2563eb;font-weight:900;'>比 {d:,.0f}{pct_s} <span style='color:#2563eb;'>▼</span></span>"
-
-    th = [
-        "<div class='vdt-table-container' style='max-height:58vh;'><table class='wow-table'><thead>",
-        f"<tr style='background:#0f172a;color:white;'><th rowspan='2' style='width:22%;border-right:2px solid #94a3b8;'>품목 / 모델<br><span style='font-size:11px;color:#fde047;'>({sh_lbl})</span></th>",
-        f"<th colspan='3' style='background:#475569;border-right:2px solid #94a3b8;'>⬅️ {prev_short_lbl} ({p_disp})</th>",
-        f"<th colspan='3' style='background:#1e3a8a;border-right:2px solid #94a3b8;'>➡️ 조회 ({c_disp})</th>",
-        "<th colspan='3' style='background:#334155;'>📊 비교 및 객단가</th></tr>",
-        "<tr>",
-        "<th class='sub-th'>수량</th><th class='sub-th'>금액</th><th class='sub-th' style='border-right:2px solid #94a3b8;'>비중</th>",
-        "<th class='sub-th'>수량</th><th class='sub-th'>금액</th><th class='sub-th' style='border-right:2px solid #94a3b8;'>비중</th>",
-        "<th class='sub-th'>금액 比</th><th class='sub-th'>수량 比</th><th class='sub-th'>객단가</th>",
-        "</tr></thead><tbody>"
-    ]
-    for _, r in dp_tbl.iterrows():
-        is_sr = bool(r.get('is_sum_row', False))
-        tr_bg = "background:#fef9c3;border-top:2px solid #ca8a04;" if is_sr else ""
-        pq_s = "-" if r['amt_only'] else f"<b>{r['pq']:,.0f}개</b>"
-        cq_s = "-" if r['amt_only'] else f"<span style='color:#1d4ed8;font-weight:900;font-size:13px;'>{r['cq']:,.0f}개</span>"
-        q_diff = r['cq'] - r['pq']
-        qdiff_s = "-" if r['amt_only'] else (f"<span style='color:#dc2626;'>{q_diff:+,.0f}개 ▲</span>" if q_diff > 0.05 else (f"<span style='color:#2563eb;'>{q_diff:+,.0f}개 ▼</span>" if q_diff < -0.05 else "-"))
-        u_s = "-" if r['amt_only'] else f"<b style='color:#0f172a;font-size:13px;'>{r['cu']:,.0f}만</b>"
-        th.append(
-            f"<tr style='{tr_bg}'>"
-            f"<td style='text-align:left;padding:4px 8px;font-weight:900;color:#0f172a;border-right:2px solid #94a3b8;'>{r['item']}</td>"
-            f"<td class='sub-td' style='text-align:center;'>{pq_s}</td>"
-            f"<td class='sub-td' style='text-align:right;padding-right:6px;color:#0f172a;font-weight:900;'>{r['pv']:,.0f}</td>"
-            f"<td class='sub-td' style='text-align:center;border-right:2px solid #94a3b8;color:#0f172a;'><b>{r['psh']:.1f}%</b></td>"
-            f"<td style='text-align:center;'>{cq_s}</td>"
-            f"<td style='text-align:right;padding-right:6px;font-weight:900;color:#0f172a;font-size:13px;'>{r['cv']:,.0f}</td>"
-            f"<td style='text-align:center;border-right:2px solid #94a3b8;'><span style='color:#dc2626;font-weight:900;font-size:13px;'>{r['csh']:.1f}%</span></td>"
-            f"<td style='text-align:center;background:#f8fafc;'>{_dfm_p(r['cv'], r['pv'])}</td>"
-            f"<td style='text-align:center;font-weight:900;'>{qdiff_s}</td>"
-            f"<td style='text-align:center;'>{u_s}</td>"
-            "</tr>"
-        )
-    th.append("</tbody></table></div>")
-    st.markdown("".join(th), unsafe_allow_html=True)
+        if chart_items:
+            c_df = pd.DataFrame(chart_items, columns=['lbl', 'pct', 'amt', 'col']).iloc[::-1]
+            fig_joy = go.Figure()
+            fig_joy.add_trace(go.Bar(
+                y=[f"<b>{x}</b>" for x in c_df['lbl']],
+                x=c_df['pct'],
+                orientation='h',
+                marker_color=c_df['col'].tolist(),
+                text=[f"<b>{p:.1f}%</b> ({a:,.0f})" for p, a in zip(c_df['pct'], c_df['amt'])],
+                textposition='outside',
+                cliponaxis=False,
+                textfont=dict(size=12.5, color='#0f172a')
+            ))
+            max_pct_x = max(float(c_df['pct'].max()), 10.0)
+            fig_joy.update_layout(
+                title=dict(text="<b>자녀방 조이S2 · 조이A 세분화 계약액 비중 (상위모델 전체 계약액 대비 %)</b>", font=dict(size=15, color='#0f172a')),
+                height=max(320, 90 + len(c_df) * 42),
+                margin=dict(l=15, r=140, t=50, b=25),
+                plot_bgcolor='white',
+                xaxis=dict(range=[0, max_pct_x * 1.35], ticksuffix="%", gridcolor='#f1f5f9', tickfont=dict(size=11.5)),
+                yaxis=dict(tickfont=dict(size=13, color='#0f172a'))
+            )
+            st.plotly_chart(fig_joy, use_container_width=True)
 else:
-    st.warning("선택하신 조건에 해당하는 상품 계약 실적이 없습니다.")
+    _render_standard_chart_and_table()
