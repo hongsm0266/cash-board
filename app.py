@@ -2214,8 +2214,8 @@ if dc1 == '학생방':
     jb_all, s2_all, sa_all, cp_all = _calc_coupon_summary(df_pc)
 
     st.markdown(
-        f"<div class='section-card' style='background:#fef9c3;border:1.5px solid #facc15;border-left:6px solid #ca8a04;margin-top:10px;margin-bottom:6px;'>"
-        f"<div style='font-size:16px;font-weight:900;color:#854d0e;'>"
+        f"<div class='section-card' style='background:#fffbeb;border:1.5px solid #f59e0b;border-left:6px solid #d97706;margin-top:10px;margin-bottom:6px;'>"
+        f"<div style='font-size:16px;font-weight:900;color:#78350f;'>"
         f"🎟️ 학생방 조이 쿠폰 현황 (조이책상 기준 {jb_c:,.0f}개 [S2 {s2_c:,.0f}·A {sa_c:,.0f}])</div>"
         f"</div>",
         unsafe_allow_html=True
@@ -2226,11 +2226,18 @@ if dc1 == '학생방':
     chr_i = cp_c.get('집중팩+의자할인', {'cnt': 0, 'pct': 0.0, 'multi_sets': 0})
     add_i = cp_c.get('조이책상+집중팩+단품할인', {'cnt': 0, 'pct': 0.0, 'multi_sets': 0})
 
+    coupon_card_style = (
+        "background:#fffbeb;border:1.5px solid #f59e0b;border-left:5px solid #d97706;"
+        "border-radius:10px;padding:12px 14px;min-height:126px;height:100%;"
+        "display:flex;flex-direction:column;justify-content:space-between;"
+        "box-shadow:0 2px 6px rgba(120,53,15,0.08);"
+    )
+
     cc1, cc2, cc3, cc4 = st.columns(4)
     with cc1:
         st.markdown(
-            f"<div class='coupon-card'>"
-            f"<div style='font-size:14px;font-weight:900;color:#854d0e;'>조이책상할인</div>"
+            f"<div style='{coupon_card_style}'>"
+            f"<div style='font-size:14px;font-weight:900;color:#78350f;'>조이책상할인</div>"
             f"<div style='font-size:20px;font-weight:900;color:#0f172a;margin:4px 0;'>{c2_i['cnt']}개</div>"
             f"<div style='font-size:13px;font-weight:900;color:#1e3a8a;'>조이S2 {c2_i['s2_cnt']}개 · 조이A {c2_i['sa_cnt']}개</div>"
             f"<div style='font-size:13px;font-weight:900;color:#b91c1c;margin-top:4px;'>책상 구매 比 쿠폰사용 비중 {c2_i['pct']:.1f}%</div>"
@@ -2240,8 +2247,8 @@ if dc1 == '학생방':
     with cc2:
         m_txt = f"<div style='font-size:13px;font-weight:900;color:#c2410c;'>(2set 구매 {jip_i['multi_sets']}현장)</div>" if jip_i['multi_sets'] > 0 else "<div style='font-size:13px;color:transparent;'>-</div>"
         st.markdown(
-            f"<div class='coupon-card'>"
-            f"<div style='font-size:14px;font-weight:900;color:#854d0e;'>조이책상+집중팩할인</div>"
+            f"<div style='{coupon_card_style}'>"
+            f"<div style='font-size:14px;font-weight:900;color:#78350f;'>조이책상+집중팩할인</div>"
             f"<div style='font-size:20px;font-weight:900;color:#0f172a;margin:4px 0;'>{jip_i['cnt']}개</div>"
             f"{m_txt}"
             f"<div style='font-size:13px;font-weight:900;color:#b91c1c;margin-top:4px;'>책상 구매 比 쿠폰사용 비중 {jip_i['pct']:.1f}%</div>"
@@ -2250,8 +2257,8 @@ if dc1 == '학생방':
         )
     with cc3:
         st.markdown(
-            f"<div class='coupon-card'>"
-            f"<div style='font-size:14px;font-weight:900;color:#854d0e;'>집중팩+의자할인</div>"
+            f"<div style='{coupon_card_style}'>"
+            f"<div style='font-size:14px;font-weight:900;color:#78350f;'>집중팩+의자할인</div>"
             f"<div style='font-size:20px;font-weight:900;color:#0f172a;margin:4px 0;'>{chr_i['cnt']}개</div>"
             f"<div style='font-size:13px;color:transparent;'>-</div>"
             f"<div style='font-size:13px;font-weight:900;color:#b91c1c;margin-top:4px;'>책상 구매 比 쿠폰사용 비중 {chr_i['pct']:.1f}%</div>"
@@ -2260,8 +2267,8 @@ if dc1 == '학생방':
         )
     with cc4:
         st.markdown(
-            f"<div class='coupon-card'>"
-            f"<div style='font-size:14px;font-weight:900;color:#854d0e;'>조이책상+집중팩+단품할인</div>"
+            f"<div style='{coupon_card_style}'>"
+            f"<div style='font-size:14px;font-weight:900;color:#78350f;'>조이책상+집중팩+단품할인</div>"
             f"<div style='font-size:20px;font-weight:900;color:#0f172a;margin:4px 0;'>{add_i['cnt']}개</div>"
             f"<div style='font-size:13px;color:transparent;'>-</div>"
             f"<div style='font-size:13px;font-weight:900;color:#b91c1c;margin-top:4px;'>책상 구매 比 쿠폰사용 비중 {add_i['pct']:.1f}%</div>"
