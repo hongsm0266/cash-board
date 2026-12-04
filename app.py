@@ -161,11 +161,6 @@ def _normalize_store_name(raw_store, biz_type):
 
 
 def _parse_basic_info_master(raw_rows):
-    """
-    기본정보 탭 L2:W155 기준 파싱
-    직매장: L(11)=구분, M(12)=직매사업장명, N(13)=직매판매처명, O(14)=직매변경명, P(15)=직매영업사원코드(SAP), Q(16)=직매영업사원명(SAP)
-    대리점: R(17)=구분, S(18)=代사업장명, T(19)=代판매처명, U(20)=代변경명, V(21)=代대리점영업사원코드(SAP), W(22)=代대리점영업사원명(SAP)
-    """
     code_to_entries = {}
     name_store_to_entries = {}
     sell_to_store = {}
@@ -1387,15 +1382,17 @@ if dc1 == '학생방':
 
     def _calc_coupon_summary(df_sub):
         if df_sub is None or df_sub.empty:
-            return 0.0, {}
+            return 0.0, 0.0, 0.0, {}
         jd_df = df_sub[df_sub['is_joy_desk'].astype(bool)]
         joy_base_cnt = float(jd_df['qty_cnt'].sum()) if not jd_df.empty else 0.0
         if joy_base_cnt <= 0 and not jd_df.empty:
             joy_base_cnt = float(jd_df['order_key'].nunique())
 
+        s2_base_cnt = float(jd_df[jd_df['mgrp_raw'].astype(str).str.strip() == '조이 S2']['qty_cnt'].sum()) if not jd_df.empty else 0.0
+        sa_base_cnt = float(jd_df[jd_df['mgrp_raw'].astype(str).str.strip() == '조이A']['qty_cnt'].sum()) if not jd_df.empty else 0.0
+
         res = {}
 
-        # 조이책상할인 ([OFF 신학기] 조이시리즈 특가): 조이책상(보조책상 제외) 세트수량 합계 + 조이S2 / 조이A 구분
         c2_jd = jd_df[jd_df['coupon_tag'] == '조이책상할인']
         c2_tot_q = float(c2_jd['qty_cnt'].sum()) if not c2_jd.empty else 0.0
         c2_s2_q = float(c2_jd[c2_jd['mgrp_raw'].astype(str).str.strip() == '조이 S2']['qty_cnt'].sum()) if not c2_jd.empty else 0.0
@@ -1439,10 +1436,11 @@ if dc1 == '학생방':
 
             pct_val = (ok_cnt / joy_base_cnt * 100.0) if joy_base_cnt > 0 else 0.0
             res[t_name] = {'cnt': ok_cnt, 'pct': pct_val, 'multi_sets': multi_2plus}
-        return joy_base_cnt, res
+        return joy_base_cnt, s2_base_cnt, sa_base_cnt, res
 
-    jb_c, cp_c = _calc_coupon_summary(f_curr)
-    jb_p, cp_p = _calc_coupon_summary(f_prev)
+    jb_c, s2_c, sa_c, cp_c = _calc_coupon_summary(f_curr)
+    jb_p, s2_p, sa_p, cp_p = _calc_coupon_summary(f_prev)
+    jb_all, s2_all, sa_all, cp_all = _calc_coupon_summary(df_pc)
     is_wk_view = ("▪️" in str(p_sc)) or ("▪️" in str(p_sp))
 
     cp_lines = []
@@ -1472,11 +1470,69 @@ if dc1 == '학생방':
             cp_lines.append(f"<b>{k_cp}</b>: <b>{info_c['cnt']}개 ({info_c['pct']:.1f}%)</b>{m_note}")
 
     st.markdown(
-        f"<div style='background:#fef9c3;border:1px solid #facc15;border-left:5px solid #eab308;padding:8px 14px;border-radius:8px;margin:0 0 8px 0;'>"
-        f"<div style='font-size:13px;font-weight:900;color:#854d0e;'>🎟️ 학생방 조이 쿠폰 현황 (조이책상 기준 {jb_c:,.0f}개)</div>"
+        f"<div style='background:#fef9c3;border:1px solid #facc15;border-left:5px solid #eab308;padding:8px 14px;border-radius:8px;margin:0 0 6px 0;'>"
+        f"<div style='font-size:13px;font-weight:900;color:#854d0e;'>🎟️ 조회기간 학생방 조이 쿠폰 현황 ({cs_d}~{ce_d} · 조이책상 기준 {jb_c:,.0f}개 [S2 {s2_c:,.0f}·A {sa_c:,.0f}])</div>"
         f"<div style='font-size:12.5px;color:#0f172a;margin-top:3px;line-height:1.5;'>" + " / ".join(cp_lines) + "</div></div>",
         unsafe_allow_html=True
     )
+
+    c2_all_i = cp_all.get('조이책상할인', {'cnt': 0, 's2_cnt': 0, 'sa_cnt': 0})
+    jip_all_i = cp_all.get('조이책상+집중팩할인', {'cnt': 0, 'pct': 0.0, 'multi_sets': 0})
+    chr_all_i = cp_all.get('집중팩+의자할인', {'cnt': 0, 'pct': 0.0})
+    add_all_i = cp_all.get('조이책상+집중팩+단품할인', {'cnt': 0, 'pct': 0.0})
+    jip_curr_i = cp_c.get('조이책상+집중팩할인', {'cnt': 0, 'pct': 0.0, 'multi_sets': 0})
+
+    st.markdown(
+        f"<div style='background:#eff6ff;border:1px solid #93c5fd;border-left:5px solid #1d4ed8;padding:8px 14px;border-radius:8px;margin:0 0 8px 0;'>"
+        f"<div style='font-size:13px;font-weight:900;color:#1e3a8a;'>📌 전체 기간 누적 vs 조회기간 비교 (전체 조이책상 {jb_all:,.0f}개 [S2 {s2_all:,.0f}·A {sa_all:,.0f}] / 조회 {jb_c:,.0f}개)</div>"
+        f"<div style='font-size:12.5px;color:#0f172a;margin-top:3px;line-height:1.5;'>"
+        f"<b>조이책상할인</b>: 전체 <b>{c2_all_i['cnt']}개</b> (S2 {c2_all_i['s2_cnt']}·A {c2_all_i['sa_cnt']}) vs 조회 <b>{c2_info_c['cnt']}개</b> (S2 {c2_info_c['s2_cnt']}·A {c2_info_c['sa_cnt']}) / "
+        f"<b>집중팩</b>: 전체 <b>{jip_all_i['cnt']}개</b> (2set {jip_all_i['multi_sets']}개) vs 조회 <b>{jip_curr_i['cnt']}개</b> (2set {jip_curr_i['multi_sets']}개) / "
+        f"<b>집중팩+의자</b>: 전체 <b>{chr_all_i['cnt']}개</b> vs 조회 <b>{cp_c.get('집중팩+의자할인', {}).get('cnt', 0)}개</b> / "
+        f"<b>집중팩+단품</b>: 전체 <b>{add_all_i['cnt']}개</b> vs 조회 <b>{cp_c.get('조이책상+집중팩+단품할인', {}).get('cnt', 0)}개</b>"
+        f"</div></div>",
+        unsafe_allow_html=True
+    )
+
+    fig_season = go.Figure()
+    s_cats = ['조이책상(S2+A)', '조이 S2 책상', '조이A 책상', '조이책상할인(S2+A)', '집중팩 쿠폰']
+    s_all_vals = [jb_all, s2_all, sa_all, c2_all_i['cnt'], jip_all_i['cnt']]
+    s_cur_vals = [jb_c, s2_c, sa_c, c2_info_c['cnt'], jip_curr_i['cnt']]
+
+    fig_season.add_trace(go.Bar(
+        name='전체 기간 누적',
+        x=[f"<b>{x}</b>" for x in s_cats],
+        y=s_all_vals,
+        marker_color='#94a3b8',
+        text=[f"<b>{v:,.0f}개</b>" for v in s_all_vals],
+        textposition='outside',
+        cliponaxis=False,
+        textfont=dict(size=12, color='#334155')
+    ))
+    fig_season.add_trace(go.Bar(
+        name=f'조회기간 ({cs_d}~{ce_d})',
+        x=[f"<b>{x}</b>" for x in s_cats],
+        y=s_cur_vals,
+        marker_color='#1d4ed8',
+        text=[f"<b>{v:,.0f}개</b>" for v in s_cur_vals],
+        textposition='outside',
+        cliponaxis=False,
+        textfont=dict(size=12.5, color='#0f172a')
+    ))
+    max_s_y = max(s_all_vals + s_cur_vals + [1.0])
+    fig_season.update_layout(
+        title=dict(text="<b>🎓 학생방 조이 시즌 — 전체 기간 vs 조회기간 비교</b>", font=dict(size=15, color='#0f172a')),
+        barmode='group',
+        bargap=0.25,
+        bargroupgap=0.1,
+        height=340,
+        margin=dict(l=20, r=20, t=65, b=35),
+        plot_bgcolor='white',
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(size=12)),
+        xaxis=dict(tickfont=dict(size=12.5, color='#0f172a'), showgrid=False),
+        yaxis=dict(range=[0, max_s_y * 1.25], gridcolor='#f1f5f9', tickfont=dict(size=11.5))
+    )
+    st.plotly_chart(fig_season, use_container_width=True)
 
 
 def _diff_txt_and_color(a, b):
