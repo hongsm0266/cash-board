@@ -2080,7 +2080,7 @@ if dc1 == '학생방':
             lambda nm: f"{nm} <span style='font-size:11.5px;color:#475569;'>({st_map.get(nm, '')})</span>" if st_map.get(nm, '') else nm
         )
 
-    def _top5_amt_qty(df_r):
+    def _top5_by_metric(df_r, sort_by='val'):
         if df_r is None or df_r.empty:
             return []
         tmp_r = df_r.copy()
@@ -2088,20 +2088,22 @@ if dc1 == '학생방':
         g_emp = (
             tmp_r.groupby('emp_disp', as_index=False)
             .agg(val=('val_k', 'sum'), qty=('raw_sq', 'sum'))
-            .sort_values('val', ascending=False)
-            .head(5)
         )
+        if sort_by == 'qty':
+            g_emp = g_emp.sort_values(['qty', 'val'], ascending=[False, False]).head(5)
+            return [(r['emp_disp'], f"{r['qty']:,.0f}세트 ({r['val']:,.0f})") for _, r in g_emp.iterrows()]
+        g_emp = g_emp.sort_values(['val', 'qty'], ascending=[False, False]).head(5)
         return [(r['emp_disp'], f"{r['val']:,.0f} ({r['qty']:,.0f}세트)") for _, r in g_emp.iterrows()]
 
-    top5_jr_all = _top5_amt_qty(jr_all_emp)
+    top5_jr_all = _top5_by_metric(jr_all_emp, sort_by='val')
 
     jr_desk_base = jr_all_emp[
         jr_all_emp['igrp_raw'].astype(str).str.contains('책상', na=False)
         & (~jr_all_emp['igrp_raw'].astype(str).str.contains('의자', na=False))
         & (~jr_all_emp['pname_raw'].astype(str).str.contains('보조책상', na=False))
     ]
-    top5_joy_s2 = _top5_amt_qty(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이 S2'])
-    top5_joy_a = _top5_amt_qty(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이A'])
+    top5_joy_s2 = _top5_by_metric(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이 S2'], sort_by='qty')
+    top5_joy_a = _top5_by_metric(jr_desk_base[jr_desk_base['mgrp_raw'].astype(str).str.strip() == '조이A'], sort_by='qty')
 
     cp_jip_df = f_curr[f_curr['coupon_tag'] == '조이책상+집중팩할인'].copy() if not f_curr.empty else _empty_prod_df()
     cp_jip_df = cp_jip_df[
@@ -2142,9 +2144,9 @@ if dc1 == '학생방':
     with rk_c1:
         _render_top5_emp_card("자녀방 전체 계약액 1~5등", top5_jr_all, "#0f172a")
     with rk_c2:
-        _render_top5_emp_card("조이S2 계약액 1~5등", top5_joy_s2, "#1d4ed8")
+        _render_top5_emp_card("조이S2 세트수 1~5등", top5_joy_s2, "#1d4ed8")
     with rk_c3:
-        _render_top5_emp_card("조이A 계약액 1~5등", top5_joy_a, "#15803d")
+        _render_top5_emp_card("조이A 세트수 1~5등", top5_joy_a, "#15803d")
     with rk_c4:
         _render_top5_emp_card("조이책상+집중팩 쿠폰 사용 1~5등", top5_jip_emp, "#b45309")
 
