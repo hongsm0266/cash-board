@@ -171,9 +171,6 @@ def _normalize_store_name(raw_store, biz_type):
 
 
 def _map_dealer_region_s_col(s_val):
-    """
-    기본정보 S열(代사업장명) 기준 상위 권역 분류: 수도권 / 영남대구 / 충청호남
-    """
     c_s = clean_str(s_val)
     if any(k in c_s for k in ["충청", "충북", "충남", "대전", "세종", "호남", "전북", "전남", "광주", "익산", "한밭"]):
         return "충청호남"
@@ -436,7 +433,8 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     d_code_col = _find_direct_code_col(df)
     a_code_col = _find_dealer_code_col(df)
     d_name_col = _find_direct_name_col(df)
-    a_name_col = _find_dealer_name_col(df)
+    # K열(인덱스 10) 대리점영업사원명(SAP) 우선 확보
+    a_name_col = _find_dealer_name_col(df) or (uniq_headers[10] if max_len > 10 else None)
 
     qty_col = '세트 수량' if '세트 수량' in df.columns else uniq_headers[min(29, max_len - 1)]
     sale_qty_col = next((c for c in df.columns if '판매 수량' in c or '판매수량' in c), None)
@@ -457,9 +455,13 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     for r_bu, r_st, r_dc, r_ac, r_dn, r_an in zip(raw_biz_unit_s, raw_store_s, d_code_s, a_code_s, d_name_s, a_name_s):
         is_direct_row = ("직매" in r_bu) or ("직매" in r_st) or (bool(r_dc) and not r_ac) or (bool(r_dn) and not r_an)
         hint_biz = "직매장" if is_direct_row else "대리점"
+        is_consignment_in_direct = is_direct_row and ("위탁" in r_st or "위탁" in r_bu)
 
         r_cd = r_dc if is_direct_row else (r_ac or r_dc)
-        r_nm = r_dn if is_direct_row else (r_an or r_dn)
+        if is_consignment_in_direct and r_an:
+            r_nm = r_an
+        else:
+            r_nm = r_dn if is_direct_row else (r_an or r_dn)
 
         st_info = sell_to_store.get(clean_str(r_st)) or sell_to_store.get(clean_str(r_bu))
         if st_info:
@@ -469,7 +471,7 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
             base_store = _normalize_store_name(r_st or r_bu, base_biz)
 
         matched_entry = None
-        if r_cd and r_cd in code_to_entries:
+        if not is_consignment_in_direct and r_cd and r_cd in code_to_entries:
             cands = [e for e in code_to_entries[r_cd] if e["biz_type"] == base_biz] or code_to_entries[r_cd]
             if _is_sejong_store(r_st) or base_store == "세종":
                 matched_entry = next((e for e in cands if e["is_sejong"]), cands[0])
@@ -482,13 +484,13 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
                 if cands:
                     matched_entry = cands[0]
             else:
-                cands = [e for e in name_store_to_entries.get((r_nm, base_store), []) if e["biz_type"] == base_biz]
+                cands = name_store_to_entries.get((r_nm, base_store), [])
                 if cands:
                     matched_entry = cands[0]
 
-        b_t = matched_entry["biz_type"] if matched_entry else base_biz
+        b_t = matched_entry["biz_type"] if (matched_entry and not is_consignment_in_direct) else base_biz
         s_n = "세종" if _is_sejong_store(r_st) or base_store == "세종" else (base_store if base_store else (matched_entry["store_name"] if matched_entry else "미분류"))
-        e_n = r_nm if r_nm else (matched_entry["emp_name"] if matched_entry else "미상")
+        e_n = r_nm if r_nm else (matched_entry["emp_name"] if (matched_entry and not is_consignment_in_direct) else "미상")
         p_k = e_n if s_n == "세종" else f"{s_n}__{e_n}"
 
         if b_t == "대리점":
@@ -515,7 +517,6 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     df['person_key'] = person_keys
     df['emp_code'] = eff_codes
 
-    # 직매장 내 제외 대상 매장 필터링
     excl_store_mask = (df['biz_type'] == '직매장') & (
         df['store_name'].apply(clean_str).isin([clean_str(x) for x in EXCLUDED_DIRECT_STORES])
         | df['store_name'].astype(str).str.contains('위탁판매대리점_경인대표', na=False)
@@ -1188,7 +1189,6 @@ def _flt(src, sd, ed, apply_region=True):
 f_prev = _flt(df_pc, ps_d, pe_d, apply_region=True)
 f_curr = _flt(df_pc, cs_d, ce_d, apply_region=True)
 
-# 대리점 선택 시 S열(代사업장명) 상위 권역(수도권·영남대구·충청호남) 합산 지표 카드 노출
 if cur_scope == '대리점':
     d_cur_all = df_pc[(df_pc['dt'] >= cs_d) & (df_pc['dt'] <= ce_d) & (df_pc['biz_type'] == '대리점')]
     d_prv_all = df_pc[(df_pc['dt'] >= ps_d) & (df_pc['dt'] <= pe_d) & (df_pc['biz_type'] == '대리점')]
@@ -2061,7 +2061,6 @@ def _render_top5_emp_card(title_lbl, items_list, accent_col):
 
 
 if dc1 == '학생방':
-    # 직매·대리점 통합 영업사원 기준 1~5등 랭킹 산출 (선택된 기간 f_curr 기준)
     jr_all_emp = f_curr[f_curr['room_raw'].astype(str).str.strip() == '자녀방'].copy() if not f_curr.empty else _empty_prod_df()
     jr_all_emp = jr_all_emp[jr_all_emp['emp_name'].notna() & (jr_all_emp['emp_name'] != '') & (jr_all_emp['emp_name'] != '미상') & (~jr_all_emp['emp_name'].isin(EXCLUDED_HCS))]
 
