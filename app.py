@@ -2245,7 +2245,13 @@ if dc1 == '학생방':
             unsafe_allow_html=True
         )
     with cc2:
-        m_txt = f"<div style='font-size:13px;font-weight:900;color:#c2410c;'>(2set 구매 {jip_i['multi_sets']}현장)</div>" if jip_i['multi_sets'] > 0 else "<div style='font-size:13px;color:transparent;'>-</div>"
+        total_jip_cnt = int(jip_i['cnt']) + int(jip_i['multi_sets'])
+        m_txt = (
+            f"<div style='font-size:13px;font-weight:900;color:#c2410c;'>"
+            f"(2set 구매 {jip_i['multi_sets']}개 현장 : 총 집중팩 구매 건수 {total_jip_cnt}건)</div>"
+            if jip_i['multi_sets'] > 0
+            else "<div style='font-size:13px;color:transparent;'>-</div>"
+        )
         st.markdown(
             f"<div style='{coupon_card_style}'>"
             f"<div style='font-size:14px;font-weight:900;color:#78350f;'>조이책상+집중팩할인</div>"
