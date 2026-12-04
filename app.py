@@ -87,8 +87,8 @@ css_styles = [
     ".sum-sub-line { font-size: 14.5px; font-weight: 900; line-height: 1.5; margin-top: 8px; padding-left: 4px; }",
     ".section-card { border-radius: 10px; padding: 12px 16px; margin: 8px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }",
     ".sub-split-card { background: #f1f5f9; border: 1.5px solid #93c5fd; border-left: 5px solid #2563eb; border-radius: 10px; padding: 11px 14px; height: 100%; box-shadow: 0 2px 5px rgba(15,23,42,0.05); }",
-    ".coupon-card { background: #fefce8; border: 1.5px solid #facc15; border-left: 5px solid #ca8a04; border-radius: 10px; padding: 12px 14px; min-height: 126px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 6px rgba(133,77,14,0.08); }",
     ".rank-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-top: 4px solid #1e3a8a; border-radius: 10px; padding: 12px 14px; height: 100%; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }",
+    ".wk-sector-card { background: #eff6ff; border: 1.5px solid #93c5fd; border-left: 5px solid #1d4ed8; border-radius: 10px; padding: 11px 14px; height: 100%; box-shadow: 0 2px 5px rgba(30,58,138,0.06); }",
     ".vdt-table-container { width: 100%; max-height: 65vh; overflow: auto; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 8px; }",
     ".wow-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }",
     ".wow-table thead th { position: static !important; height: auto !important; vertical-align: middle !important; background-color: #1e293b; color: white; padding: 7px 4px !important; text-align: center; border: 1px solid #334155; font-weight: 900; font-size: 12.5px; line-height: 1.25 !important; word-break: keep-all; }",
@@ -433,7 +433,6 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     d_code_col = _find_direct_code_col(df)
     a_code_col = _find_dealer_code_col(df)
     d_name_col = _find_direct_name_col(df)
-    # K열(인덱스 10) 대리점영업사원명(SAP) 우선 확보
     a_name_col = _find_dealer_name_col(df) or (uniq_headers[10] if max_len > 10 else None)
 
     qty_col = '세트 수량' if '세트 수량' in df.columns else uniq_headers[min(29, max_len - 1)]
@@ -1547,7 +1546,7 @@ if dc1 == '학생방':
     cr_desk_p = float(f_prev[f_prev['is_child_room_no_aux_desk'].astype(bool)]['raw_sq'].sum()) if not f_prev.empty else 0.0
     cr_d = cr_desk_c - cr_desk_p
     cr_pct_s = f" ({cr_d/abs(cr_desk_p)*100:+.0f}%)" if cr_desk_p > 0 else ""
-    cr_diff_txt = f"比 +{cr_d:,.0f}{cr_pct_s} ▲" if cr_d > 0.05 else (f"比 {cr_d:,.0f}{cr_pct_s} ▼" if cr_d < -0.05 else "比 -")
+    cr_diff_txt = f"比 +{cr_d:,.0f}개{cr_pct_s} ▲" if cr_d > 0.05 else (f"比 {cr_d:,.0f}개{cr_pct_s} ▼" if cr_d < -0.05 else "比 -")
     cr_diff_col = "#dc2626" if cr_d > 0.05 else ("#2563eb" if cr_d < -0.05 else "#475569")
     st.markdown(
         f"<div class='section-card' style='background:#dbeafe;border:1.5px solid #93c5fd;border-left:6px solid #1e3a8a;padding:12px 16px;'>"
@@ -2286,29 +2285,47 @@ if dc1 == '학생방':
         w_cn = p_sc.split("(")[0].replace("▪️", "").strip()
         w_pn = p_sp.split("(")[0].replace("▪️", "").strip()
         jip_all_i = cp_all.get('조이책상+집중팩할인', {'cnt': 0, 'pct': 0.0, 'multi_sets': 0})
+        jip_all_tot = int(jip_all_i['cnt']) + int(jip_all_i['multi_sets'])
 
-        def _wk_diff_badge(cur_val, prev_val):
+        def _wk_diff_badge(cur_val, prev_val, unit="개"):
             d_v = cur_val - prev_val
             if abs(d_v) < 0.05:
                 return "<span style='color:#475569;font-weight:900;'>(전주 比 -)</span>"
             pct_t = f" ({d_v/abs(prev_val)*100:+.0f}%)" if prev_val > 0 else ""
             if d_v > 0:
-                return f"<span style='color:#dc2626;font-weight:900;'>(전주 比 +{d_v:,.0f}{pct_t} ▲)</span>"
-            return f"<span style='color:#2563eb;font-weight:900;'>(전주 比 {d_v:,.0f}{pct_t} ▼)</span>"
+                return f"<span style='color:#dc2626;font-weight:900;'>(전주 比 +{d_v:,.0f}{unit}{pct_t} ▲)</span>"
+            return f"<span style='color:#2563eb;font-weight:900;'>(전주 比 {d_v:,.0f}{unit}{pct_t} ▼)</span>"
 
         st.markdown(
-            f"<div class='section-card' style='background:#dbeafe;border:1.5px solid #60a5fa;border-left:6px solid #1d4ed8;margin-top:8px;'>"
-            f"<div style='font-size:15.5px;font-weight:900;color:#1e3a8a;'>📌 주간 비교 ({w_cn} vs {w_pn} · 전체 기간 누적 조이책상 {jb_all:,.0f}개)</div>"
-            f"<div style='font-size:14px;color:#0f172a;margin-top:4px;line-height:1.65;font-weight:800;'>"
-            f"<b>조이책상(S2+A)</b>: {w_cn} <b>{jb_c:,.0f}개</b> vs {w_pn} <b>{jb_p:,.0f}개</b> {_wk_diff_badge(jb_c, jb_p)} &nbsp;|&nbsp; "
-            f"<b>조이 S2</b>: {w_cn} <b>{s2_c:,.0f}개</b> vs {w_pn} <b>{s2_p:,.0f}개</b> {_wk_diff_badge(s2_c, s2_p)} &nbsp;|&nbsp; "
-            f"<b>조이A</b>: {w_cn} <b>{sa_c:,.0f}개</b> vs {w_pn} <b>{sa_p:,.0f}개</b> {_wk_diff_badge(sa_c, sa_p)}<br>"
-            f"<b>조이책상할인</b>: {w_cn} <b>{c2_i['cnt']}개</b> vs {w_pn} <b>{cp_p.get('조이책상할인', {}).get('cnt', 0)}개</b> {_wk_diff_badge(c2_i['cnt'], cp_p.get('조이책상할인', {}).get('cnt', 0))} &nbsp;|&nbsp; "
-            f"<b>조이책상+집중팩할인</b>: {w_cn} <b>{jip_i['cnt']}개</b> vs {w_pn} <b>{cp_p.get('조이책상+집중팩할인', {}).get('cnt', 0)}개</b> {_wk_diff_badge(jip_i['cnt'], cp_p.get('조이책상+집중팩할인', {}).get('cnt', 0))} &nbsp;|&nbsp; "
-            f"<b>전체 누적 집중팩</b>: <b>{jip_all_i['cnt']}개</b> (2set {jip_all_i['multi_sets']}현장)"
-            f"</div></div>",
+            f"<div style='font-size:15.5px;font-weight:900;color:#1e3a8a;margin:10px 0 6px 2px;'>"
+            f"📌 주간 비교 ({w_cn} vs {w_pn})</div>",
             unsafe_allow_html=True
         )
+        wk_s1, wk_s2 = st.columns(2)
+        with wk_s1:
+            st.markdown(
+                f"<div class='wk-sector-card'>"
+                f"<div style='font-size:14px;font-weight:900;color:#1e3a8a;margin-bottom:6px;'>📘 자녀방 조이 책상 주간 비교</div>"
+                f"<div style='font-size:13.5px;color:#0f172a;line-height:1.7;font-weight:800;'>"
+                f"• <b>조이책상(S2+A)</b>: {w_cn} <b>{jb_c:,.0f}개</b> vs {w_pn} <b>{jb_p:,.0f}개</b> {_wk_diff_badge(jb_c, jb_p, '개')}<br>"
+                f"• <b>조이 S2</b>: {w_cn} <b>{s2_c:,.0f}개</b> vs {w_pn} <b>{s2_p:,.0f}개</b> {_wk_diff_badge(s2_c, s2_p, '개')}<br>"
+                f"• <b>조이A</b>: {w_cn} <b>{sa_c:,.0f}개</b> vs {w_pn} <b>{sa_p:,.0f}개</b> {_wk_diff_badge(sa_c, sa_p, '개')}"
+                f"</div></div>",
+                unsafe_allow_html=True
+            )
+        with wk_s2:
+            c2_p_cnt = cp_p.get('조이책상할인', {}).get('cnt', 0)
+            jip_p_cnt = cp_p.get('조이책상+집중팩할인', {}).get('cnt', 0)
+            st.markdown(
+                f"<div class='wk-sector-card'>"
+                f"<div style='font-size:14px;font-weight:900;color:#1e3a8a;margin-bottom:6px;'>🎟️ 조이 쿠폰 주간 비교</div>"
+                f"<div style='font-size:13.5px;color:#0f172a;line-height:1.7;font-weight:800;'>"
+                f"• <b>조이책상할인</b>: {w_cn} <b>{c2_i['cnt']}개</b> vs {w_pn} <b>{c2_p_cnt}개</b> {_wk_diff_badge(c2_i['cnt'], c2_p_cnt, '개')}<br>"
+                f"• <b>조이책상+집중팩할인</b>: {w_cn} <b>{jip_i['cnt']}개</b> vs {w_pn} <b>{jip_p_cnt}개</b> {_wk_diff_badge(jip_i['cnt'], jip_p_cnt, '개')}<br>"
+                f"• <b>전체 누적 집중팩</b>: <b>{jip_all_i['cnt']}개</b> (2set {jip_all_i['multi_sets']}개 현장 · 총 {jip_all_tot}건)"
+                f"</div></div>",
+                unsafe_allow_html=True
+            )
 
     tab_std, tab_joy = st.tabs(["📊 학생방 요약 비교표", "🧩 조이S2 조이A 형태별 세분화 비교"])
     with tab_std:
