@@ -76,7 +76,6 @@ css_styles = [
     "div[data-testid='stTabs'] button[aria-selected='true'] { color: #b91c1c !important; font-weight: 900 !important; border-bottom: 3px solid #dc2626 !important; }",
     "div[data-testid='stSelectbox'] div[data-baseweb='select'] > div { border: 2px solid #1e293b !important; background-color: #ffffff !important; color: #0f172a !important; font-weight: 900 !important; }",
     "div[data-testid='stSelectbox'] div[data-baseweb='select'] * { color: #0f172a !important; font-weight: 900 !important; }",
-    "div[data-testid='stSelectbox'] label p { font-size: 11px !important; font-weight: 800 !important; color: #475569 !important; margin-bottom: 0 !important; line-height: 1.1 !important; }",
     ".hero-banner { background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 55%, #dc2626 100%); color: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 12px; border: 2px solid #991b1b; box-shadow: 0 4px 12px rgba(127,29,29,0.2); }",
     ".hero-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }",
     ".hero-title { font-size: 20px !important; font-weight: 900 !important; color: #ffffff !important; margin: 0; }",
@@ -86,10 +85,13 @@ css_styles = [
     ".summary-box-prev { background: #e0f2fe; color: #0f172a; padding: 16px 20px; border-radius: 10px; border: 1.5px solid #7dd3fc; border-left: 6px solid #1d4ed8; box-shadow: 0 3px 10px rgba(30,58,138,0.08); min-height: 124px; height: 100%; display: flex; flex-direction: column; justify-content: center; }",
     ".sum-main-line { font-size: 16px; font-weight: 900; line-height: 1.5; }",
     ".sum-sub-line { font-size: 14.5px; font-weight: 900; line-height: 1.5; margin-top: 8px; padding-left: 4px; }",
-    ".section-card { border-radius: 10px; padding: 12px 16px; margin: 8px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }",
+    ".section-card { border-radius: 10px; padding: 10px 14px; margin: 6px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }",
     ".sub-split-card { background: #f1f5f9; border: 1.5px solid #93c5fd; border-left: 5px solid #2563eb; border-radius: 10px; padding: 11px 14px; height: 100%; box-shadow: 0 2px 5px rgba(15,23,42,0.05); }",
     ".rank-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-top: 4px solid #1e3a8a; border-radius: 10px; padding: 12px 14px; height: 100%; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }",
     ".wk-sector-card { background: #eff6ff; border: 1.5px solid #93c5fd; border-left: 5px solid #1d4ed8; border-radius: 10px; padding: 12px 15px; min-height: 118px; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; box-shadow: 0 2px 5px rgba(30,58,138,0.06); }",
+    ".cat1-strip { height: 4px; border-radius: 4px; background: #2563eb; margin-bottom: 4px; }",
+    ".cat1-strip-active { height: 4px; border-radius: 4px; background: #dc2626; margin-bottom: 4px; }",
+    ".sub-pick-lbl { font-size: 12.5px; font-weight: 900; color: #1e3a8a; padding-top: 9px; white-space: nowrap; }",
     ".vdt-table-container { width: 100%; max-height: 65vh; overflow: auto; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 8px; }",
     ".wow-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }",
     ".wow-table thead th { position: static !important; height: auto !important; vertical-align: middle !important; background-color: #1e293b; color: white; padding: 7px 4px !important; text-align: center; border: 1px solid #334155; font-weight: 900; font-size: 12.5px; line-height: 1.25 !important; word-break: keep-all; }",
@@ -97,11 +99,9 @@ css_styles = [
     ".wow-table td { padding: 5px 5px; text-align: right; border: 1px solid #cbd5e1; background-color: white; font-size: 13.5px; font-weight: 900; letter-spacing: -0.2px; word-break: keep-all; vertical-align: middle; line-height: 1.25; }",
     ".wow-table td.sub-td { font-size: 13px; font-weight: 900; background-color: #dbeafe; color: #0f172a; padding: 5px 5px; }",
     ".wow-same { color: #475569; font-weight: 800; }",
-    "div.stButton > button { background: #ffffff !important; color: #0f172a !important; font-size: 13px !important; font-weight: 900 !important; border-radius: 7px !important; padding: 6px 10px !important; border: 1px solid #cbd5e1 !important; height: auto !important; min-height: 38px; border-bottom: 2px solid #94a3b8 !important; transition: all 0.1s ease !important; white-space: nowrap !important; }",
-    "div.stButton > button[kind='primary'] { background: #fef2f2 !important; color: #b91c1c !important; border: 1px solid #fca5a5 !important; border-bottom: 2px solid #dc2626 !important; }",
-    "div[data-testid='stHorizontalBlock'] > div:nth-child(4) div.stButton > button { color: #dc2626 !important; border-color: #fca5a5 !important; }",
-    ".cat1-zone div.stButton > button { border-left: 4px solid #2563eb !important; }",
-    ".cat1-zone div.stButton > button[kind='primary'] { border-left: 4px solid #dc2626 !important; }",
+    "div.stButton > button { background: #ffffff !important; color: #0f172a !important; font-size: 13px !important; font-weight: 800 !important; border-radius: 7px !important; padding: 6px 10px !important; border: 1px solid #cbd5e1 !important; height: auto !important; min-height: 36px; border-bottom: 2px solid #94a3b8 !important; transition: all 0.1s ease !important; white-space: nowrap !important; }",
+    "div.stButton > button[kind='primary'], div.stButton > button[data-testid='stBaseButton-primary'] { background: #fee2e2 !important; color: #991b1b !important; font-weight: 900 !important; border: 1.5px solid #ef4444 !important; border-bottom: 2.5px solid #b91c1c !important; }",
+    "div[data-testid='stHorizontalBlock'] > div:nth-child(4) div.stButton > button { color: #dc2626 !important; font-weight: 900 !important; border-color: #fca5a5 !important; }",
     "</style>"
 ]
 st.markdown("".join(css_styles), unsafe_allow_html=True)
@@ -1248,7 +1248,7 @@ if cur_scope == '대리점':
             )
 
 st.markdown(
-    "<div class='section-card cat1-zone' style='background:#f8fafc;border:1.5px solid #cbd5e1;padding:12px 16px;'>"
+    "<div class='section-card' style='background:#f8fafc;border:1.5px solid #cbd5e1;padding:12px 16px;'>"
     "<div style='display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;'>"
     "<span style='font-size:16.5px;font-weight:900;color:#0f172a;'>🛋️ 8대 품목 및 하위카테고리</span>"
     f"<span style='color:#1e3a8a;font-size:14px;font-weight:900;'>/ 조회: {cs_d} ~ {ce_d}</span>"
@@ -1282,6 +1282,7 @@ c1_top_cols = st.columns(5)
 for idx_t, (btn_lbl, target_c1) in enumerate(top_row_buttons):
     with c1_top_cols[idx_t]:
         is_act_b = (st.session_state['p_drill_c1'] == target_c1)
+        st.markdown(f"<div class='{'cat1-strip-active' if is_act_b else 'cat1-strip'}'></div>", unsafe_allow_html=True)
         st.button(
             f"✓ {btn_lbl}" if is_act_b else btn_lbl,
             key=f"p_c1_top_{idx_t}",
@@ -1295,6 +1296,7 @@ c1_bot_cols = st.columns(5)
 for idx_b, (btn_lbl, target_c1) in enumerate(bot_row_buttons):
     with c1_bot_cols[idx_b]:
         is_act_b = (st.session_state['p_drill_c1'] == target_c1)
+        st.markdown(f"<div class='{'cat1-strip-active' if is_act_b else 'cat1-strip'}'></div>", unsafe_allow_html=True)
         st.button(
             f"✓ {btn_lbl}" if is_act_b else btn_lbl,
             key=f"p_c1_bot_{idx_b}",
@@ -1338,7 +1340,11 @@ if dc1 != '🏠 전체 8대 품목':
         c2_o = ['전체'] + c2_l
         if dc2 not in c2_o:
             st.session_state['p_drill_c2'] = '전체'
-        dc2 = st.selectbox("세부상품선택", c2_o, key="p_drill_c2", on_change=lambda: st.session_state.update({'p_drill_c3': '전체'}))
+        sub_l1, sub_s1 = st.columns([1.4, 4.6])
+        with sub_l1:
+            st.markdown("<div class='sub-pick-lbl'>세부상품선택</div>", unsafe_allow_html=True)
+        with sub_s1:
+            dc2 = st.selectbox("2단계 하위카테고리", c2_o, key="p_drill_c2", on_change=lambda: st.session_state.update({'p_drill_c3': '전체'}), label_visibility="collapsed")
     with n2:
         if dc2 != '전체' and dc1 in ['매트리스', '침실침대']:
             u2 = u1[u1['cat2'] == dc2] if not u1.empty else pd.DataFrame()
@@ -1347,13 +1353,13 @@ if dc1 != '🏠 전체 8대 품목':
             c3_o = ['전체'] + [x for x in c3_base if x in c3_dyn or dc1 == '매트리스'] + [x for x in c3_dyn if x not in c3_base]
             if dc3 not in c3_o:
                 st.session_state['p_drill_c3'] = '전체'
-            dc3 = st.selectbox("세부상품선택", c3_o, key="p_drill_c3")
+            dc3 = st.selectbox("3단계 세부라인", c3_o, key="p_drill_c3", label_visibility="collapsed")
         elif dc2 != '전체' and dc1 == '소파':
             u2 = u1[u1['cat2'] == dc2] if not u1.empty else pd.DataFrame()
             c3_o = ['전체'] + ([k for k in u2.groupby('cat3')['val_k'].sum().sort_values(ascending=False).index.tolist() if str(k).strip()] if not u2.empty else [])
             if dc3 not in c3_o:
                 st.session_state['p_drill_c3'] = '전체'
-            dc3 = st.selectbox("세부상품선택", c3_o, key="p_drill_c3")
+            dc3 = st.selectbox("3단계(제품선택)", c3_o, key="p_drill_c3", label_visibility="collapsed")
         else:
             dc3 = '전체'
     with n3:
