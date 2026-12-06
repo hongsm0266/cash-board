@@ -1259,7 +1259,6 @@ st.markdown(
 
 def _select_cat1(c1_val):
     st.session_state['p_drill_c1'] = c1_val
-    st.session_state['p_drill_c2'] = '전체'
     st.session_state['p_drill_c3'] = '전체'
 
 
@@ -1306,7 +1305,7 @@ for idx_b, (btn_lbl, target_c1) in enumerate(bot_row_buttons):
             use_container_width=True
         )
 
-dc1, dc2, dc3 = st.session_state['p_drill_c1'], st.session_state['p_drill_c2'], st.session_state['p_drill_c3']
+dc1 = st.session_state['p_drill_c1']
 
 
 def _get_cat1_slice(df_src, c1_mode):
@@ -1335,11 +1334,12 @@ if dc1 != '🏠 전체 8대 품목':
     else:
         c2_l = [k for k in u1.groupby('cat2')['val_k'].sum().sort_values(ascending=False).index.tolist() if str(k).strip()]
 
+    c2_o = ['전체'] + c2_l
+    if st.session_state.get('p_drill_c2', '전체') not in c2_o:
+        st.session_state['p_drill_c2'] = '전체'
+
     n1, n2, n3 = st.columns([5.2, 3.2, 1.6])
     with n1:
-        c2_o = ['전체'] + c2_l
-        if dc2 not in c2_o:
-            st.session_state['p_drill_c2'] = '전체'
         sub_l1, sub_s1 = st.columns([1.4, 4.6])
         with sub_l1:
             st.markdown("<div class='sub-pick-lbl'>세부상품선택</div>", unsafe_allow_html=True)
@@ -1351,16 +1351,17 @@ if dc1 != '🏠 전체 8대 품목':
             c3_base = ['포시즌 5', '포시즌 6', '포시즌 7', '그외 매트리스'] if dc1 == '매트리스' else []
             c3_dyn = [k for k in u2.groupby('cat3')['val_k'].sum().sort_values(ascending=False).index.tolist() if str(k).strip()] if not u2.empty else []
             c3_o = ['전체'] + [x for x in c3_base if x in c3_dyn or dc1 == '매트리스'] + [x for x in c3_dyn if x not in c3_base]
-            if dc3 not in c3_o:
+            if st.session_state.get('p_drill_c3', '전체') not in c3_o:
                 st.session_state['p_drill_c3'] = '전체'
             dc3 = st.selectbox("3단계 세부라인", c3_o, key="p_drill_c3", label_visibility="collapsed")
         elif dc2 != '전체' and dc1 == '소파':
             u2 = u1[u1['cat2'] == dc2] if not u1.empty else pd.DataFrame()
             c3_o = ['전체'] + ([k for k in u2.groupby('cat3')['val_k'].sum().sort_values(ascending=False).index.tolist() if str(k).strip()] if not u2.empty else [])
-            if dc3 not in c3_o:
+            if st.session_state.get('p_drill_c3', '전체') not in c3_o:
                 st.session_state['p_drill_c3'] = '전체'
             dc3 = st.selectbox("3단계(제품선택)", c3_o, key="p_drill_c3", label_visibility="collapsed")
         else:
+            st.session_state['p_drill_c3'] = '전체'
             dc3 = '전체'
     with n3:
         b1, b2 = st.columns(2)
@@ -1371,6 +1372,10 @@ if dc1 != '🏠 전체 8대 품목':
 
     path_txt = f"전체 8대 품목 > {dc1}" + (f" > {dc2}" if dc2 != '전체' else "") + (f" > {dc3}" if dc3 != '전체' else "")
     st.markdown(f"<div style='font-size:13.5px;font-weight:900;color:#334155;margin:4px 0 2px 2px;'>📂 정렬 경로: <span style='color:#0f172a;'>{path_txt}</span></div>", unsafe_allow_html=True)
+else:
+    st.session_state['p_drill_c2'] = '전체'
+    st.session_state['p_drill_c3'] = '전체'
+    dc2, dc3 = '전체', '전체'
 
 st.markdown("</div>", unsafe_allow_html=True)
 
@@ -1947,10 +1952,10 @@ def _build_joy_detail_breakdown(df_sub):
     s2_tot_v = float(s2_df['val_k'].sum()) if not s2_df.empty else 0.0
     sa_tot_v = float(sa_df['val_k'].sum()) if not sa_df.empty else 0.0
 
-    def _row_stat(sub_x, label_name, parent_v, is_sub=False):
+    def _row_stat(sub_x, label_name, top_cat_v, is_sub=False):
         q_val = float(sub_x['raw_sq'].sum()) if not sub_x.empty else 0.0
         v_val = float(sub_x['val_k'].sum()) if not sub_x.empty else 0.0
-        pct_val = (v_val / parent_v * 100.0) if parent_v > 0 else 0.0
+        pct_val = (v_val / top_cat_v * 100.0) if top_cat_v > 0 else 0.0
         return {
             '구분': label_name,
             'is_sub': is_sub,
@@ -2029,7 +2034,7 @@ def _render_joy_compare_table(df_curr_b, df_prev_b, title_txt, header_bg):
 
         cq_v = float(cr['세트수량'])
         cv_v = float(cr['계약액'])
-        cp_v = 100.0 if is_top_tot else float(cr['상위모델_계약액_비중'])
+        cp_v = 100.0 if (is_top_tot and cv_v > 0) else float(cr['상위모델_계약액_비중'])
 
         pq_v, pv_v, pp_v = p_map.get(g_name, (0.0, 0.0, 0.0))
         if is_top_tot and pv_v > 0:
@@ -2389,9 +2394,9 @@ if dc1 == '학생방':
 
         sub_c1, sub_c2 = st.columns(2)
         with sub_c1:
-            _render_joy_compare_table(s2_tbl_c, s2_tbl_p, "📘 조이S2 형태별 세분화 비교 (모션 / 일반[단독·일자] / 기능형[매직·LITE매직])", "#1e3a8a")
+            _render_joy_compare_table(s2_tbl_c, s2_tbl_p, "📘 조이S2 형태별 세분화 비교 (최상위 조이S2 전체 계약액 대비 비중)", "#1e3a8a")
         with sub_c2:
-            _render_joy_compare_table(sa_tbl_c, sa_tbl_p, "📗 조이A 형태별 세분화 비교 (모션 / 일반)", "#166534")
+            _render_joy_compare_table(sa_tbl_c, sa_tbl_p, "📗 조이A 형태별 세분화 비교 (최상위 조이A 전체 계약액 대비 비중)", "#166534")
 
         p_pct_lookup = {}
         if not s2_tbl_p.empty:
@@ -2438,7 +2443,7 @@ if dc1 == '학생방':
             ))
             max_pct_x = max(float(c_df['c_pct'].max()), float(c_df['p_pct'].max()), 10.0)
             fig_joy.update_layout(
-                title=dict(text="<b>자녀방 조이S2 · 조이A 형태별 세분화 계약액 비중 비교 (상위모델 전체 계약액 대비 %)</b>", font=dict(size=15, color='#0f172a')),
+                title=dict(text="<b>자녀방 조이S2 · 조이A 형태별 세분화 계약액 비중 비교 (최상위 조이S2 / 조이A 전체 계약액 대비 %)</b>", font=dict(size=15, color='#0f172a')),
                 barmode='group',
                 bargap=0.22,
                 bargroupgap=0.08,
