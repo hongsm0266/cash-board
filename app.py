@@ -34,6 +34,12 @@ EXCLUDED_HCS = ["장재형", "강지인", "이민호"]
 EXCLUDED_DIRECT_STORES = ["INT위탁판매대리점_경인대표", "위탁판매대리점_경인대표"]
 
 
+def _format_week_span(ws_d, we_d):
+    if ws_d.month == we_d.month:
+        return f"{ws_d.strftime('%m.%d')}~{we_d.strftime('%d')}"
+    return f"{ws_d.strftime('%m.%d')}~{we_d.strftime('%m.%d')}"
+
+
 def _load_service_account_dict():
     if "gcp_service_account" in st.secrets:
         sa_raw = dict(st.secrets["gcp_service_account"])
@@ -861,7 +867,7 @@ for wi in range(7, -1, -1):
     ws_d = p_mon - timedelta(weeks=wi)
     we_d = ws_d + timedelta(days=6)
     p_wk_ranges.append((ws_d, we_d))
-    p_wk_labels.append(f"▪️ {ws_d.isocalendar()[1]}주 ({ws_d.strftime('%m.%d')}~{we_d.strftime('%m.%d')})")
+    p_wk_labels.append(f"▪️ {ws_d.isocalendar()[1]}주 ({_format_week_span(ws_d, we_d)})")
 
 all_dts = df_pc['dt'].dropna()
 p_m_lbls = sorted(
@@ -1146,15 +1152,15 @@ def _rng(lbl, custom_d=None):
 ps_d, pe_d = _rng(p_sp)
 cs_d, ce_d = _rng(p_sc, p_qdt)
 p_disp = f"[{p_cdt.month}/{p_cdt.day}일]지정누적" if p_sp == ref_custom_opt else str(p_sp)
-c_disp = str(p_sc)
+c_disp = str(p_sc).replace("▪️", "").strip()
 is_wk_view = ("▪️" in str(p_sc)) or ("▪️" in str(p_sp))
 
 
 def _build_prev_short(curr_lbl, prev_lbl):
     c_txt = str(curr_lbl)
-    p_txt = str(prev_lbl)
+    p_txt = str(prev_lbl).replace("▪️", "").strip()
     if "▪️" in c_txt:
-        w_part = p_txt.split("(")[0].replace("▪️", "").strip()
+        w_part = p_txt.split("(")[0].strip()
         d_part = p_txt.split("(")[1].replace(")", "").strip() if "(" in p_txt else ""
         return f"{w_part} ({d_part})" if d_part else w_part
     if "[월마감]" in c_txt:
@@ -1166,7 +1172,7 @@ def _build_prev_short(curr_lbl, prev_lbl):
         return "전전월동일"
     if p_txt == "전년동일누적분":
         return "전년동일"
-    return p_txt.replace("📊 [월마감]", "").replace("▪️", "").strip()
+    return p_txt.replace("📊 [월마감]", "").strip()
 
 
 def _get_dynamic_compare_prefix():
@@ -1206,8 +1212,8 @@ st.markdown(
     "<div class='section-card' style='background:#f8fafc;border:1.5px solid #cbd5e1;padding:12px 16px;'>"
     "<div style='display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;'>"
     "<span style='font-size:16px;font-weight:900;color:#0f172a;'>🛋️ 8대 품목</span>"
-    f"<span style='color:#1e3a8a;font-size:13.5px;font-weight:900;'>/ 조회: {cs_d} ~ {ce_d}</span>"
-    f"<span style='color:#065f46;font-size:13.5px;font-weight:900;'>/ {bi_prefix} ({ps_d} ~ {pe_d})</span></div>",
+    f"<span style='color:#1e3a8a;font-size:13.5px;font-weight:900;'>/ 조회: {c_disp}</span>"
+    f"<span style='color:#065f46;font-size:13.5px;font-weight:900;'>/ 비교: {prev_short_lbl}</span></div>",
     unsafe_allow_html=True
 )
 
@@ -1742,7 +1748,7 @@ def _render_standard_chart_and_table():
                 curr_hovers.append(
                     f"<b>{pr_row['item']}</b><br>"
                     f"조회({c_disp}): <b>{pr_row['cv']:,.0f}</b> ({pr_row['csh']:.1f}% · {q_str} · 객단가 {u_str})<br>"
-                    f"{prev_short_lbl} ({p_disp}): <b>{pr_row['pv']:,.0f}</b> ({pr_row['psh']:.1f}% · {pq_str})<br>"
+                    f"{prev_short_lbl}: <b>{pr_row['pv']:,.0f}</b> ({pr_row['psh']:.1f}% · {pq_str})<br>"
                     f"<span style='color:{dt_col};'><b>{dt_str}</b></span>"
                 )
                 curr_annots.append((dt_str, dt_col))
@@ -1795,7 +1801,6 @@ def _render_standard_chart_and_table():
                 plot_p = plot_p.copy()
                 plot_p['_ord'] = plot_p['item'].map(lambda x: order_map.get(str(x).strip(), 99))
                 plot_p = plot_p.sort_values(['_ord', 'cv'], ascending=[True, False]).drop(columns=['_ord'])
-                # 수평막대(y축 아래→위)에서 Q↑가 맨 위에 오도록 역순 배치
                 plot_h = plot_p.iloc[::-1]
             else:
                 plot_h = plot_p.iloc[::-1]
@@ -1809,7 +1814,7 @@ def _render_standard_chart_and_table():
                 h_hovers.append(
                     f"<b>{pr_row['item']}</b><br>"
                     f"조회({c_disp}): <b>{pr_row['cv']:,.0f}</b> ({pr_row['csh']:.1f}% · {q_str} · 객단가 {u_str})<br>"
-                    f"{prev_short_lbl} ({p_disp}): <b>{pr_row['pv']:,.0f}</b> ({pr_row['psh']:.1f}% · {pq_str})<br>"
+                    f"{prev_short_lbl}: <b>{pr_row['pv']:,.0f}</b> ({pr_row['psh']:.1f}% · {pq_str})<br>"
                     f"<span style='color:{dt_col};'><b>{dt_str}</b></span>"
                 )
             fig_p = go.Figure()
@@ -2319,7 +2324,7 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
 
     st.markdown(
         f"<div class='section-card' style='background:#f8fafc;border:1.5px solid #cbd5e1;font-size:13px;font-weight:800;color:#334155;'>"
-        f"📌 <b>계약현장번호</b> 기준 · 비교 기간 <b>{cmp_lbl}</b> ({ps_d} ~ {pe_d}) · 옵션 수량은 <b>판매수량</b> 기준(책상장 제외)</div>",
+        f"📌 조회 <b>{c_disp}</b> · 비교 <b>{cmp_lbl}</b> · <b>계약현장번호</b> 기준 · 옵션은 <b>판매수량</b> 기준(책상장 제외)</div>",
         unsafe_allow_html=True
     )
 
