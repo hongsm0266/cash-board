@@ -2017,6 +2017,75 @@ def _build_joy_detail_breakdown(df_sub):
     return s2_df, sa_df, s2_tot_v, sa_tot_v, pd.DataFrame(s2_rows), pd.DataFrame(sa_rows)
 
 
+def _render_joy_compare_table(df_curr_b, df_prev_b, title_txt, header_bg):
+    st.markdown(f"<div style='font-size:16px;font-weight:900;color:#0f172a;margin:6px 0 6px 0;'>{title_txt}</div>", unsafe_allow_html=True)
+    if df_curr_b.empty and df_prev_b.empty:
+        st.info("해당 조건의 자녀방 조이 책상 실적이 없습니다.")
+        return
+
+    p_map = {}
+    if not df_prev_b.empty:
+        for _, pr in df_prev_b.iterrows():
+            p_map[pr['구분']] = (float(pr['세트수량']), float(pr['계약액']), float(pr['상위모델_계약액_비중']))
+
+    html_parts = [
+        "<div class='vdt-table-container' style='max-height:50vh;'><table class='wow-table'><thead>",
+        f"<tr style='background:{header_bg};color:white;'>"
+        "<th rowspan='2' style='width:24%;border-right:2px solid #94a3b8;'>형태 구분</th>"
+        f"<th colspan='3' style='background:#475569;border-right:2px solid #94a3b8;'>⬅️ {prev_short_lbl}</th>"
+        f"<th colspan='3' style='background:#1e3a8a;border-right:2px solid #94a3b8;'>➡️ 조회 ({c_disp})</th>"
+        "<th colspan='2' style='background:#334155;'>📊 비교</th></tr>",
+        "<tr>"
+        "<th class='sub-th'>수량</th><th class='sub-th'>계약액</th><th class='sub-th' style='border-right:2px solid #94a3b8;'>비중</th>"
+        "<th class='sub-th'>수량</th><th class='sub-th'>계약액</th><th class='sub-th' style='border-right:2px solid #94a3b8;'>비중</th>"
+        "<th class='sub-th'>계약 比</th><th class='sub-th'>비중 比</th>"
+        "</tr></thead><tbody>"
+    ]
+
+    for _, cr in df_curr_b.iterrows():
+        g_name = cr['구분']
+        is_top_tot = str(g_name).endswith('전체')
+        is_sub_r = bool(cr['is_sub'])
+        row_bg = "background:#fef9c3;border-bottom:2px solid #eab308;" if is_top_tot else ("background:#f8fafc;" if is_sub_r else "background:#ffffff;")
+        name_style = "text-align:left;padding:5px 8px;font-weight:900;color:#0f172a;" + ("padding-left:20px;color:#334155;" if is_sub_r else "")
+
+        cq_v = float(cr['세트수량'])
+        cv_v = float(cr['계약액'])
+        cp_v = 100.0 if (is_top_tot and cv_v > 0) else float(cr['상위모델_계약액_비중'])
+
+        pq_v, pv_v, pp_v = p_map.get(g_name, (0.0, 0.0, 0.0))
+        if is_top_tot and pv_v > 0:
+            pp_v = 100.0
+
+        v_diff = cv_v - pv_v
+        v_pct_s = f" ({v_diff/abs(pv_v)*100:+.0f}%)" if pv_v > 0 else ""
+        v_diff_s = (
+            f"<span style='color:#dc2626;'>+{v_diff:,.0f}{v_pct_s} ▲</span>" if v_diff > 0.05
+            else (f"<span style='color:#2563eb;'>{v_diff:,.0f}{v_pct_s} ▼</span>" if v_diff < -0.05 else "<span class='wow-same'>-</span>")
+        )
+        p_diff = cp_v - pp_v
+        p_diff_s = (
+            f"<span style='color:#dc2626;'>{p_diff:+.1f}%p ▲</span>" if p_diff > 0.05
+            else (f"<span style='color:#2563eb;'>{p_diff:+.1f}%p ▼</span>" if p_diff < -0.05 else "<span class='wow-same'>-</span>")
+        )
+
+        html_parts.append(
+            f"<tr style='{row_bg}'>"
+            f"<td style='{name_style}'>{g_name}</td>"
+            f"<td class='sub-td' style='text-align:center;'>{pq_v:,.0f}개</td>"
+            f"<td class='sub-td' style='text-align:right;padding-right:6px;'>{pv_v:,.0f}</td>"
+            f"<td class='sub-td' style='text-align:center;border-right:2px solid #94a3b8;'>{pp_v:.1f}%</td>"
+            f"<td style='text-align:center;color:#1d4ed8;'>{cq_v:,.0f}개</td>"
+            f"<td style='text-align:right;padding-right:6px;color:#0f172a;'>{cv_v:,.0f}</td>"
+            f"<td style='text-align:center;border-right:2px solid #94a3b8;color:#b91c1c;'>{cp_v:.1f}%</td>"
+            f"<td style='text-align:center;background:#eff6ff;'>{v_diff_s}</td>"
+            f"<td style='text-align:center;'>{p_diff_s}</td>"
+            "</tr>"
+        )
+    html_parts.append("</tbody></table></div>")
+    st.markdown("".join(html_parts), unsafe_allow_html=True)
+
+
 def _clean_bed_model_name(raw_mg):
     s = re.sub(r'\s*침실\s*$', '', str(raw_mg or '').strip()).strip()
     return s if s else '기타 침대'
@@ -2071,7 +2140,6 @@ def _build_child_pkg_analytics(df_sub):
     pn_s = d['pname_raw'].astype(str).str.strip()
     sm_s = d['set_mname_raw'].astype(str).str.strip() if 'set_mname_raw' in d.columns else pd.Series('', index=d.index)
 
-    # 1. 자녀방 침대
     bed_mask = (rm_s == '자녀방') & (ig_s == '자녀방침대')
     bed_df = d[bed_mask].copy()
     bed_sites = set(bed_df['_site'].unique())
@@ -2099,7 +2167,6 @@ def _build_child_pkg_analytics(df_sub):
         bed_models = pd.DataFrame(columns=['모델명', '세트수량', '계약액'])
         bed_details = pd.DataFrame(columns=['모델명', '세트모델명', '상품명', '세트수량', '계약액'])
 
-    # 침실매트리스 > 침실매트리스 SS
     matt_ss_mask = (ig_s == '침실매트리스') & (in_s == '침실매트리스 SS')
     matt_ss_df = d[matt_ss_mask].copy()
     matt_ss_qty = float(matt_ss_df['raw_sq'].sum()) if not matt_ss_df.empty else 0.0
@@ -2107,7 +2174,6 @@ def _build_child_pkg_analytics(df_sub):
     matt_ss_pkg_sites = len(bed_sites & matt_ss_sites)
     matt_ss_pkg_pct = (matt_ss_pkg_sites / len(bed_sites) * 100.0) if len(bed_sites) > 0 else 0.0
 
-    # 포시즌 주니어 프레시 매트 / 포시즌 주니어 에센셜 매트
     jr_fresh_mask = matt_ss_mask & (mg_s == '포시즌 주니어 프레시 매트')
     jr_fresh_df = d[jr_fresh_mask].copy()
     jr_fresh_qty = float(jr_fresh_df['raw_sq'].sum()) if not jr_fresh_df.empty else 0.0
@@ -2120,9 +2186,8 @@ def _build_child_pkg_analytics(df_sub):
     jr_ess_qty = float(jr_ess_df['raw_sq'].sum()) if not jr_ess_df.empty else 0.0
     jr_ess_sites = set(jr_ess_df['_site'].unique())
     jr_ess_pkg_sites = len(bed_sites & jr_ess_sites)
-    jr_ess_pkg_pct = (jr_ess_pkg_sites / len(bed_sites) > 0) and (jr_ess_pkg_sites / len(bed_sites) * 100.0) or 0.0
+    jr_ess_pkg_pct = (jr_ess_pkg_sites / len(bed_sites) * 100.0) if len(bed_sites) > 0 else 0.0
 
-    # 자녀방 책상 현장 (기존 자녀방 책상 기준)
     desk_mask = (
         (rm_s == '자녀방') &
         ig_s.str.contains('책상', na=False) &
@@ -2133,10 +2198,8 @@ def _build_child_pkg_analytics(df_sub):
     desk_sites = set(d.loc[desk_mask, '_site'].unique())
     n_desk = len(desk_sites)
 
-    # 매트리스 전체/SS 동반 현장 (침대+매트리스 판정용)
     matt_any_sites = set(d.loc[matt_ss_mask | (ig_s.str.contains('매트리스', na=False)), '_site'].unique())
 
-    # 2. 책상 구매 현장 기준: 책상만 / 책상+침대 / 책상+침대+매트 (합계 100%)
     c_desk_only = 0
     c_desk_bed = 0
     c_desk_bed_matt = 0
@@ -2154,7 +2217,6 @@ def _build_child_pkg_analytics(df_sub):
     desk_bed_pct = (c_desk_bed / n_desk * 100.0) if n_desk > 0 else 0.0
     desk_bed_matt_pct = (c_desk_bed_matt / n_desk * 100.0) if n_desk > 0 else 0.0
 
-    # 3. 옵션(조명, 일반책장[책상장 제외], 의자) — 판매수량 기준 & 계약현장번호 기준 PKG율
     light_mask = (rm_s == '자녀방') & (ig_s == '자녀방ACC') & pn_s.str.contains('책상조명', na=False)
     light_qty = float(d.loc[light_mask, 'sale_qty'].sum()) if light_mask.any() else 0.0
     light_sites = set(d.loc[light_mask & (pd.to_numeric(d['sale_qty'], errors='coerce').fillna(0.0) > 0), '_site'].unique())
@@ -2173,7 +2235,6 @@ def _build_child_pkg_analytics(df_sub):
     chair_pkg_sites = len(desk_sites & chair_sites)
     chair_pkg_pct = (chair_pkg_sites / n_desk * 100.0) if n_desk > 0 else 0.0
 
-    # 4. 옵션 조합별 비중
     cb_cnt = {
         '책상만': 0,
         '책상+조명만': 0,
@@ -2245,7 +2306,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
     pk_c = _build_child_pkg_analytics(df_c_src)
     pk_p = _build_child_pkg_analytics(df_p_src)
 
-    # 섹터 1: 자녀방 침대 · SS 매트리스 · 포시즌 주니어 매트리스 PKG
     st.markdown(
         "<div class='section-card' style='background:#eff6ff;border:1.5px solid #93c5fd;border-left:6px solid #1d4ed8;'>"
         "<div style='font-size:15.5px;font-weight:900;color:#1e3a8a;'>"
@@ -2342,7 +2402,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
             th_d.append("</tbody></table></div>")
             st.markdown("".join(th_d), unsafe_allow_html=True)
 
-    # 섹터 2: 책상 구매 현장 기준 책상만 / 책상+침대 / 책상+침대+매트 비중 (합계 100%)
     st.markdown(
         f"<div class='section-card' style='background:#f0fdf4;border:1.5px solid #86efac;border-left:6px solid #15803d;margin-top:12px;'>"
         f"<div style='font-size:15.5px;font-weight:900;color:#14532d;'>"
@@ -2378,7 +2437,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
             unsafe_allow_html=True
         )
 
-    # 섹터 3: 책상 구매 현장 기준 옵션(조명·일반책장·의자) 수량 및 PKG율
     st.markdown(
         "<div class='section-card' style='background:#fffbeb;border:1.5px solid #fcd34d;border-left:6px solid #d97706;margin-top:12px;'>"
         "<div style='font-size:15.5px;font-weight:900;color:#78350f;'>"
@@ -2417,7 +2475,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
             unsafe_allow_html=True
         )
 
-    # 섹터 4: 자녀방 책상 구매 현장 옵션 조합별 비중
     st.markdown(
         "<div class='section-card' style='background:#f1f5f9;border:1.5px solid #94a3b8;border-left:6px solid #0f172a;margin-top:12px;'>"
         "<div style='font-size:15.5px;font-weight:900;color:#0f172a;'>"
@@ -2441,6 +2498,29 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
                     f"</div>",
                     unsafe_allow_html=True
                 )
+
+
+def _render_top5_emp_card(title_lbl, items_list, accent_col):
+    if not items_list:
+        body_html = "<div style='font-size:13px;color:#64748b;padding:8px 0;'>해당 실적 없음</div>"
+    else:
+        lines = []
+        for rank_i, line_txt in enumerate(items_list, start=1):
+            badge_bg = "#fef08a" if rank_i == 1 else "#f1f5f9"
+            lines.append(
+                f"<div style='display:flex;align-items:center;justify-content:space-between;gap:6px;"
+                f"background:{badge_bg};border-radius:6px;padding:6px 9px;margin-top:5px;font-size:13px;font-weight:900;color:#0f172a;'>"
+                f"<span><b>{rank_i}등</b> · {line_txt[0]}</span>"
+                f"<span style='color:{accent_col};white-space:nowrap;'>{line_txt[1]}</span></div>"
+            )
+        body_html = "".join(lines)
+
+    st.markdown(
+        f"<div class='rank-card' style='border-top-color:{accent_col};'>"
+        f"<div style='font-size:14px;font-weight:900;color:#0f172a;margin-bottom:4px;'>{title_lbl}</div>"
+        f"{body_html}</div>",
+        unsafe_allow_html=True
+    )
 
 
 if dc1 == '학생방':
