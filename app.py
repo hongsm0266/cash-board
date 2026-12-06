@@ -88,7 +88,7 @@ css_styles = [
     ".section-card { border-radius: 10px; padding: 10px 14px; margin: 6px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }",
     ".sub-split-card { background: #f1f5f9; border: 1.5px solid #93c5fd; border-left: 5px solid #2563eb; border-radius: 10px; padding: 11px 14px; height: 100%; box-shadow: 0 2px 5px rgba(15,23,42,0.05); }",
     ".rank-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-top: 4px solid #1e3a8a; border-radius: 10px; padding: 12px 14px; height: 100%; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }",
-    ".wk-sector-card { background: #eff6ff; border: 1.5px solid #93c5fd; border-left: 5px solid #1d4ed8; border-radius: 10px; padding: 12px 15px; min-height: 118px; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; box-shadow: 0 2px 5px rgba(30,58,138,0.06); }",
+    ".wk-sector-card { background: #eff6ff; border: 1.5px solid #93c5fd; border-left: 5px solid #1d4ed8; border-radius: 10px; padding: 11px 14px; min-height: 118px; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; box-shadow: 0 2px 5px rgba(30,58,138,0.06); }",
     ".cat1-strip { height: 4px; border-radius: 4px; background: #2563eb; margin-bottom: 4px; }",
     ".cat1-strip-active { height: 4px; border-radius: 4px; background: #dc2626; margin-bottom: 4px; }",
     ".sub-pick-lbl { font-size: 12.5px; font-weight: 900; color: #1e3a8a; padding-top: 9px; white-space: nowrap; }",
@@ -322,7 +322,7 @@ def _empty_prod_df():
     return pd.DataFrame(columns=[
         'site_no', 'sales_order', 'order_key', 'dt',
         'biz_type', 'region_s', 'store_name', 'emp_name', 'person_key', 'emp_code',
-        'pname_raw', 'igrp_raw', 'mgrp_raw', 'mname_raw', 'umodel_raw', 'mdiv_raw',
+        'pname_raw', 'igrp_raw', 'iname_raw', 'mgrp_raw', 'mname_raw', 'umodel_raw', 'mdiv_raw',
         'room_raw', 'storage_grp', 'is_child_room_no_aux_desk',
         'raw_sq', 'qty_cnt', 'sale_qty', 'is_amt_only', 'val_k', 'cat1', 'cat2', 'cat3', 'cat4',
         'coupon_tag', 'is_fourseason', 'is_fs_567', 'is_bed_q_up', 'is_matt_q_up',
@@ -573,6 +573,7 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     df['cat1'] = cat1
     df['pname_raw'] = pname
     df['igrp_raw'] = igrp
+    df['iname_raw'] = iname
     df['mgrp_raw'] = mgrp
     df['mname_raw'] = mname
     df['umodel_raw'] = umodel
@@ -777,7 +778,7 @@ def _parse_sap_contract_rows(raw_rows, basic_master):
     return df[[
         'site_no', 'sales_order', 'order_key', 'dt',
         'biz_type', 'region_s', 'store_name', 'emp_name', 'person_key', 'emp_code',
-        'pname_raw', 'igrp_raw', 'mgrp_raw', 'mname_raw', 'umodel_raw', 'mdiv_raw',
+        'pname_raw', 'igrp_raw', 'iname_raw', 'mgrp_raw', 'mname_raw', 'umodel_raw', 'mdiv_raw',
         'room_raw', 'storage_grp', 'is_child_room_no_aux_desk',
         'raw_sq', 'qty_cnt', 'sale_qty', 'is_amt_only', 'val_k', 'cat1', 'cat2', 'cat3', 'cat4',
         'coupon_tag', 'is_fourseason', 'is_fs_567', 'is_bed_q_up', 'is_matt_q_up',
@@ -1939,11 +1940,16 @@ def _build_joy_detail_breakdown(df_sub):
         base_empty = _empty_prod_df()
         return base_empty, base_empty, 0.0, 0.0, pd.DataFrame(), pd.DataFrame()
 
+    iname_s = df_sub['iname_raw'].astype(str).str.strip() if 'iname_raw' in df_sub.columns else pd.Series('', index=df_sub.index)
+    pname_s = df_sub['pname_raw'].astype(str).str.strip()
+
     m_jr_desk = (
         (df_sub['room_raw'].astype(str).str.strip() == '자녀방') &
         df_sub['igrp_raw'].astype(str).str.contains('책상', na=False) &
         (~df_sub['igrp_raw'].astype(str).str.contains('의자', na=False)) &
-        (~df_sub['pname_raw'].astype(str).str.contains('보조책상', na=False))
+        (~pname_s.str.contains('보조책상', na=False)) &
+        (~iname_s.str.contains('보조책상', na=False)) &
+        (iname_s.isin(['자녀방 단독책상', '자녀방 일자책상']) | (iname_s == ''))
     )
     d_jr = df_sub[m_jr_desk].copy()
     s2_df = d_jr[d_jr['mgrp_raw'].astype(str).str.strip() == '조이 S2'].copy()
@@ -1964,17 +1970,25 @@ def _build_joy_detail_breakdown(df_sub):
             '상위모델_계약액_비중': pct_val
         }
 
+    # 조이S2: 모션 / LITE매직 / 매직 / 단독 / 일자 상호 배타적 분류
     p_s2 = s2_df['pname_raw'].astype(str)
-    s2_motion = s2_df[p_s2.str.contains('모션', na=False)]
-    s2_magic = s2_df[p_s2.str.contains('매직', na=False) & (~p_s2.str.contains(r'LITE|라이트', case=False, na=False))]
-    s2_lite_magic = s2_df[p_s2.str.contains('매직', na=False) & p_s2.str.contains(r'LITE|라이트', case=False, na=False)]
-    s2_func_all = pd.concat([s2_magic, s2_lite_magic], ignore_index=True).drop_duplicates()
+    i_s2 = s2_df['iname_raw'].astype(str) if 'iname_raw' in s2_df.columns else pd.Series('', index=s2_df.index)
 
-    used_s2_idx = set(s2_motion.index) | set(s2_func_all.index)
-    s2_gen_all = s2_df[~s2_df.index.isin(used_s2_idx)]
-    p_gen = s2_gen_all['pname_raw'].astype(str)
-    s2_single = s2_gen_all[p_gen.str.contains('단독', na=False)]
-    s2_straight = s2_gen_all[p_gen.str.contains('일자', na=False)]
+    is_s2_motion = p_s2.str.contains('모션', na=False)
+    is_s2_lite_magic = (~is_s2_motion) & p_s2.str.contains('매직', na=False) & p_s2.str.contains(r'LITE|라이트', case=False, na=False)
+    is_s2_magic = (~is_s2_motion) & (~is_s2_lite_magic) & p_s2.str.contains('매직', na=False)
+    is_s2_func = is_s2_magic | is_s2_lite_magic
+
+    is_s2_single = (~is_s2_motion) & (~is_s2_func) & (p_s2.str.contains('단독책상', na=False) | i_s2.str.contains('단독책상', na=False))
+    is_s2_straight = (~is_s2_motion) & (~is_s2_func) & (~is_s2_single)
+
+    s2_motion = s2_df[is_s2_motion]
+    s2_lite_magic = s2_df[is_s2_lite_magic]
+    s2_magic = s2_df[is_s2_magic]
+    s2_func_all = s2_df[is_s2_func]
+    s2_single = s2_df[is_s2_single]
+    s2_straight = s2_df[is_s2_straight]
+    s2_gen_all = s2_df[is_s2_single | is_s2_straight]
 
     s2_rows = [
         _row_stat(s2_df, '조이S2 전체', s2_tot_v, is_sub=False),
@@ -1987,9 +2001,11 @@ def _build_joy_detail_breakdown(df_sub):
         _row_stat(s2_lite_magic, '└ LITE매직', s2_tot_v, is_sub=True),
     ]
 
+    # 조이A: 모션 / 일반 상호 배타적 분류
     p_sa = sa_df['pname_raw'].astype(str)
-    sa_motion = sa_df[p_sa.str.contains('모션', na=False)]
-    sa_gen = sa_df[~sa_df.index.isin(sa_motion.index)]
+    is_sa_motion = p_sa.str.contains('모션', na=False)
+    sa_motion = sa_df[is_sa_motion]
+    sa_gen = sa_df[~is_sa_motion]
 
     sa_rows = [
         _row_stat(sa_df, '조이A 전체', sa_tot_v, is_sub=False),
