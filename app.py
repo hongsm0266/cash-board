@@ -869,6 +869,15 @@ for wi in range(7, -1, -1):
     p_wk_ranges.append((ws_d, we_d))
     p_wk_labels.append(f"▪️ {ws_d.isocalendar()[1]}주 ({_format_week_span(ws_d, we_d)})")
 
+# 직전 주간 마감 주차(기준일 속한 주 월요일 직전 일요일 마감 주간) 계산
+last_closed_end = p_mon - timedelta(days=1)
+last_closed_start = last_closed_end - timedelta(days=6)
+prev_closed_end = last_closed_start - timedelta(days=1)
+prev_closed_start = prev_closed_end - timedelta(days=6)
+
+auto_curr_wk_lbl = f"▪️ {last_closed_start.isocalendar()[1]}주 ({_format_week_span(last_closed_start, last_closed_end)})"
+auto_prev_wk_lbl = f"▪️ {prev_closed_start.isocalendar()[1]}주 ({_format_week_span(prev_closed_start, prev_closed_end)})"
+
 all_dts = df_pc['dt'].dropna()
 p_m_lbls = sorted(
     [f"📊 [월마감] {y%100}년 {m}월" for y, m in set((d.year, d.month) for d in all_dts if d <= datetime.now().date())],
@@ -879,8 +888,8 @@ p_m_lbls = sorted(
 p_curr_opts = ref_mtd_opts + p_m_lbls + list(reversed(p_wk_labels))
 p_prev_opts = ["전월동일누적분", "전전월동일누적분", "전년동일누적분", ref_custom_opt] + p_m_lbls + list(reversed(p_wk_labels))
 
-default_curr_wk = p_wk_labels[-2] if len(p_wk_labels) >= 2 else p_curr_opts[0]
-default_prev_wk = p_wk_labels[-3] if len(p_wk_labels) >= 3 else p_prev_opts[0]
+default_curr_wk = auto_curr_wk_lbl if auto_curr_wk_lbl in p_curr_opts else (p_wk_labels[-2] if len(p_wk_labels) >= 2 else p_curr_opts[0])
+default_prev_wk = auto_prev_wk_lbl if auto_prev_wk_lbl in p_prev_opts else (p_wk_labels[-3] if len(p_wk_labels) >= 3 else p_prev_opts[0])
 
 for pk, pv_i in {
     'p_biz_scope': '영업3부 전체',
@@ -2843,7 +2852,7 @@ if dc1 == '학생방':
         with k1:
             st.markdown(
                 f"<div class='section-card' style='background:#dbeafe;border:1.5px solid #93c5fd;border-left:6px solid #1d4ed8;'>"
-                f"<div style='font-size:13.5px;font-weight:900;color:#1e3a8a;'>조이S2 책상 ({prev_short_lbl} {s2_q_p:,.0f}개/{s2_tv_p:,.0f})</div>"
+                f"<div style='font-size:13.5px;font-weight:900;color:#1e3a8a;'>조이S2 책상 ({c_disp} · 비교 {prev_short_lbl}: {s2_q_p:,.0f}개/{s2_tv_p:,.0f})</div>"
                 f"<div style='font-size:18px;font-weight:900;color:#0f172a;margin-top:4px;'>{s2_q_c:,.0f}개 · <span style='color:#1d4ed8;'>{s2_tv_c:,.0f}</span> "
                 f"<span style='font-size:13px;color:{s2_diff_c};'>({s2_diff_lbl})</span></div></div>",
                 unsafe_allow_html=True
@@ -2851,7 +2860,7 @@ if dc1 == '학생방':
         with k2:
             st.markdown(
                 f"<div class='section-card' style='background:#dcfce7;border:1.5px solid #86efac;border-left:6px solid #16a34a;'>"
-                f"<div style='font-size:13.5px;font-weight:900;color:#166534;'>조이A 책상 ({prev_short_lbl} {sa_q_p:,.0f}개/{sa_tv_p:,.0f})</div>"
+                f"<div style='font-size:13.5px;font-weight:900;color:#166534;'>조이A 책상 ({c_disp} · 비교 {prev_short_lbl}: {sa_q_p:,.0f}개/{sa_tv_p:,.0f})</div>"
                 f"<div style='font-size:18px;font-weight:900;color:#0f172a;margin-top:4px;'>{sa_q_c:,.0f}개 · <span style='color:#15803d;'>{sa_tv_c:,.0f}</span> "
                 f"<span style='font-size:13px;color:{sa_diff_c};'>({sa_diff_lbl})</span></div></div>",
                 unsafe_allow_html=True
