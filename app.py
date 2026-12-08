@@ -91,11 +91,11 @@ css_styles = [
     ".hero-title { font-size: 20px !important; font-weight: 900 !important; color: #ffffff !important; margin: 0; }",
     ".hero-sub { font-size: 14px; font-weight: 900; color: #fde047; }",
     ".filter-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }",
-    ".summary-box-curr { background: #0f172a; color: #ffffff; padding: 15px 18px; border-radius: 10px; border-left: 6px solid #facc15; box-shadow: 0 3px 10px rgba(15,23,42,0.14); min-height: 124px; height: 100%; display: flex; flex-direction: column; justify-content: center; }",
-    ".summary-box-prev { background: #e0f2fe; color: #0f172a; padding: 15px 18px; border-radius: 10px; border: 1.5px solid #7dd3fc; border-left: 6px solid #1d4ed8; box-shadow: 0 3px 10px rgba(30,58,138,0.08); min-height: 124px; height: 100%; display: flex; flex-direction: column; justify-content: center; }",
-    ".sum-main-line { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size: 15px; font-weight: 900; line-height: 1.45; }",
-    ".sum-sub-line { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size: 14px; font-weight: 900; line-height: 1.45; margin-top: 8px; padding-left: 4px; }",
-    ".section-card { border-radius: 10px; padding: 10px 14px; margin: 6px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }",
+    ".summary-box-curr { background: #0f172a; color: #ffffff; padding: 14px 16px; border-radius: 10px; border-left: 6px solid #facc15; box-shadow: 0 3px 10px rgba(15,23,42,0.14); min-height: 126px; height: 100%; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; overflow: hidden; }",
+    ".summary-box-prev { background: #e0f2fe; color: #0f172a; padding: 14px 16px; border-radius: 10px; border: 1.5px solid #7dd3fc; border-left: 6px solid #1d4ed8; box-shadow: 0 3px 10px rgba(30,58,138,0.08); min-height: 126px; height: 100%; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; overflow: hidden; }",
+    ".sum-main-line { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size: 14px; font-weight: 900; line-height: 1.45; word-break: keep-all; }",
+    ".sum-sub-line { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size: 13px; font-weight: 900; line-height: 1.45; margin-top: 7px; padding-left: 2px; word-break: keep-all; }",
+    ".section-card { border-radius: 10px; padding: 10px 14px; margin: 6px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); box-sizing: border-box; }",
     ".sub-split-card { background: #f1f5f9; border: 1.5px solid #93c5fd; border-left: 5px solid #2563eb; border-radius: 10px; padding: 11px 14px; height: 100%; box-shadow: 0 2px 5px rgba(15,23,42,0.05); }",
     ".pkg-kpi-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 5px solid #1d4ed8; border-radius: 10px; padding: 12px 14px; min-height: 136px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }",
     ".pkg-combo-card { background: #f8fafc; border: 1.5px solid #93c5fd; border-top: 4px solid #1e3a8a; border-radius: 10px; padding: 11px 13px; min-height: 116px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; box-shadow: 0 2px 5px rgba(15,23,42,0.05); }",
@@ -845,7 +845,6 @@ p_max_d = valid_dates_list[-1] if valid_dates_list else datetime.now().date()
 
 mode_kr = "계약"
 
-# 접속 기준일: 실제 현재일 기준(주간 마감 자동 전환: 12/07~13 주간에는 직전 마감 49주 조회 / 48주 비교, 12/14 월요일부터 50주 조회 / 49주 비교)
 today_actual = datetime.now().date()
 if 'p_ref_date' not in st.session_state:
     st.session_state['p_ref_date'] = today_actual
@@ -1169,7 +1168,7 @@ def _build_prev_short(curr_lbl, prev_lbl):
     if "▪️" in c_txt:
         w_part = p_txt.split("(")[0].strip()
         d_part = p_txt.split("(")[1].replace(")", "").strip() if "(" in p_txt else ""
-        return f"{w_part} ({d_part})" if d_part else w_part
+        return f"{w_part} {d_part}" if d_part else w_part
     if "[월마감]" in c_txt:
         m_part = p_txt.replace("📊 [월마감]", "").strip()
         return f"전월 마감({m_part})" if m_part else "전월 마감"
@@ -1190,7 +1189,7 @@ def _get_dynamic_compare_prefix():
 
 prev_short_lbl = _build_prev_short(c_disp, p_disp)
 dyn_cmp_lbl = _get_dynamic_compare_prefix()
-prev_card_prefix = f"주간비교({prev_short_lbl})" if is_wk_view else prev_short_lbl
+prev_card_prefix = f"전주비교({prev_short_lbl})" if is_wk_view else prev_short_lbl
 bi_prefix = f"{dyn_cmp_lbl} 比"
 
 
@@ -1551,8 +1550,8 @@ with box_left:
     st.markdown(
         f"<div class='summary-box-curr'>"
         f"<div class='sum-main-line'><span>📦 {view_loc}:</span> "
-        f"<span style='color:#fde047;font-size:18px;'>{cur_view_v:,.0f}</span> "
-        f"<span style='color:#93c5fd;font-size:14px;'>({cur_view_q:,.0f}개 · 객단가 {cur_view_u:,.0f}만)</span></div>"
+        f"<span style='color:#fde047;font-size:17px;'>{cur_view_v:,.0f}</span> "
+        f"<span style='color:#93c5fd;font-size:13px;'>({cur_view_q:,.0f}개 · 객단가 {cur_view_u:,.0f}만)</span></div>"
         f"<div class='sum-sub-line' style='color:#7dd3fc;'>"
         f"<span>└ ON 계약: <b>{on_v:,.0f}</b> (비중 {on_pct:.1f}% · {on_q:,.0f}개)</span>"
         f"</div></div>",
@@ -1563,10 +1562,10 @@ with box_right:
         f"<div class='summary-box-prev'>"
         f"<div class='sum-main-line' style='color:#0f172a;'>"
         f"<span>⬅️ {prev_main_lbl} <b>{prev_view_v:,.0f}</b> ({prev_view_q:,.0f}개 · 객단가 {prev_view_u:,.0f}만)</span> "
-        f"<span style='color:{tot_diff_c};font-weight:900;font-size:14px;white-space:nowrap;'>{tot_diff_lbl}</span></div>"
+        f"<span style='color:{tot_diff_c};font-weight:900;font-size:13px;white-space:nowrap;'>{tot_diff_lbl}</span></div>"
         f"<div class='sum-sub-line' style='color:#1e3a8a;'>"
         f"<span>┗ {prev_card_prefix} ON: <b>{on_pv:,.0f}</b> (비중 {on_ppct:.1f}% · {on_pq:,.0f}개)</span> "
-        f"<span style='color:{on_diff_c};font-weight:900;font-size:13.5px;white-space:nowrap;'>{on_diff_lbl}</span>"
+        f"<span style='color:{on_diff_c};font-weight:900;font-size:13px;white-space:nowrap;'>{on_diff_lbl}</span>"
         f"</div></div>",
         unsafe_allow_html=True
     )
@@ -1598,18 +1597,18 @@ if dc1 == '학생방':
     jd_cols = st.columns([6.0, 6.0])
     with jd_cols[0]:
         st.markdown(
-            f"<div class='section-card' style='background:#dbeafe;border:1.5px solid #93c5fd;border-left:6px solid #1e3a8a;padding:12px 16px;height:100%;'>"
-            f"<span style='font-size:15.5px;font-weight:900;color:#0f172a;'>자녀방 책상 수량: "
-            f"<span style='color:#1d4ed8;font-size:17.5px;'>{cr_desk_c:,.0f}개</span></span> "
-            f"<span style='color:#1e3a8a;font-size:13.5px;font-weight:900;'>({dyn_cmp_lbl} {cr_desk_p:,.0f}개 "
+            f"<div class='section-card' style='background:#dbeafe;border:1.5px solid #93c5fd;border-left:6px solid #1e3a8a;padding:11px 14px;height:100%;overflow:hidden;'>"
+            f"<span style='font-size:14.5px;font-weight:900;color:#0f172a;'>자녀방 책상 수량: "
+            f"<span style='color:#1d4ed8;font-size:16.5px;'>{cr_desk_c:,.0f}개</span></span> "
+            f"<span style='color:#1e3a8a;font-size:13px;font-weight:900;'>({dyn_cmp_lbl} {cr_desk_p:,.0f}개 "
             f"<span style='color:{cr_diff_col};'>{cr_diff_txt}</span>)</span></div>",
             unsafe_allow_html=True
         )
     with jd_cols[1]:
         st.markdown(
-            f"<div class='section-card' style='background:#eff6ff;border:1.5px solid #60a5fa;border-left:6px solid #2563eb;padding:12px 16px;height:100%;'>"
-            f"<div style='font-size:14.5px;font-weight:900;color:#1e3a8a;'>조이S2: {joy_s2_q_c:,.0f}개 + 조이 A 책상: {joy_sa_q_c:,.0f}개 "
-            f"<span style='color:#0f172a;font-size:15.5px;'>(합계 {joy_desk_q_c:,.0f}개 / 계약액 {joy_desk_v_c:,.0f})</span></div>"
+            f"<div class='section-card' style='background:#eff6ff;border:1.5px solid #60a5fa;border-left:6px solid #2563eb;padding:11px 14px;height:100%;overflow:hidden;'>"
+            f"<div style='font-size:14px;font-weight:900;color:#1e3a8a;line-height:1.4;'>조이S2: {joy_s2_q_c:,.0f}개 + 조이 A 책상: {joy_sa_q_c:,.0f}개 "
+            f"<span style='color:#0f172a;font-size:14.5px;'>(합계 {joy_desk_q_c:,.0f}개 / 계약액 {joy_desk_v_c:,.0f})</span></div>"
             f"<div style='font-size:12.5px;font-weight:900;color:#334155;margin-top:3px;'>"
             f"{dyn_cmp_lbl} {joy_desk_q_p:,.0f}개 比 {jd_q_badge}</div></div>",
             unsafe_allow_html=True
@@ -2308,7 +2307,6 @@ def _build_child_pkg_analytics(df_sub):
     jr_c3_bed_matt_pct = (c3_bed_matt / n_desk * 100.0) if n_desk > 0 else 0.0
     jr_c4_matt_only_pct = (c4_matt_only / n_desk * 100.0) if n_desk > 0 else 0.0
 
-    # ③ 현장(자녀방책상 + 자녀방침대[세트수량>0] + 침실매트리스SS[세트수량>0]) 내 매트리스 비중
     c3_sites = {s for s in desk_sites if (s in jr_bed_sq_sites) and (s in matt_ss_sq_sites)}
     n_c3 = len(c3_sites)
     ss_in_c3 = d[(d['_site'].isin(c3_sites)) & matt_ss_mask & (sq_num > 0)].copy()
@@ -2474,7 +2472,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
         unsafe_allow_html=True
     )
 
-    # 1. 자녀방책상 기준 침대매트 PKG율 (4칸 2x2: ①·②·③·④ 합계 100%)
     st.markdown(
         "<div class='section-card' style='background:#eff6ff;border:1.5px solid #93c5fd;border-left:6px solid #1d4ed8;'>"
         "<div style='font-size:15.5px;font-weight:900;color:#1e3a8a;'>"
@@ -2526,7 +2523,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
             unsafe_allow_html=True
         )
 
-    # ③ 현장 내 포시즌 주니어 매트 비중(포시즌 합계 + 프레시 + 에센셜)
     jr_m_cols = st.columns(3)
     with jr_m_cols[0]:
         st.markdown(
@@ -2559,7 +2555,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
             unsafe_allow_html=True
         )
 
-    # 2. 자녀방책상·침대·매트 조합 비중 (2x2: ①·②·③·④ 합계 100%)
     st.markdown(
         f"<div class='section-card' style='background:#f0fdf4;border:1.5px solid #86efac;border-left:6px solid #15803d;margin-top:12px;'>"
         f"<div style='font-size:15.5px;font-weight:900;color:#14532d;'>"
@@ -2605,7 +2600,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
             unsafe_allow_html=True
         )
 
-    # 3. 자녀방책상 옵션 PKG율 (조이(S2+A) 강조)
     st.markdown(
         "<div class='section-card' style='background:#fffbeb;border:1.5px solid #fcd34d;border-left:6px solid #d97706;margin-top:12px;'>"
         "<div style='font-size:15.5px;font-weight:900;color:#78350f;'>"
@@ -2653,7 +2647,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
             unsafe_allow_html=True
         )
 
-    # 4. 자녀방책상 옵션 조합 비중 (기타조합 세부 내역 포함)
     st.markdown(
         "<div class='section-card' style='background:#f1f5f9;border:1.5px solid #94a3b8;border-left:6px solid #0f172a;margin-top:12px;'>"
         "<div style='font-size:15.5px;font-weight:900;color:#0f172a;'>"
@@ -2682,7 +2675,6 @@ def _render_child_pkg_tab(df_c_src, df_p_src):
                     unsafe_allow_html=True
                 )
 
-    # 가장 하단부: 침대 모델별 수량 & 매트리스 종류·상세
     bm_tbl = pk_c['bed_models']
     if not bm_tbl.empty:
         st.markdown("<div style='font-size:14.5px;font-weight:900;color:#0f172a;margin:14px 0 4px 2px;'>📋 침대 모델별 수량</div>", unsafe_allow_html=True)
